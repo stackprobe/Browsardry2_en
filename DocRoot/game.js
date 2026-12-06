@@ -77,6 +77,7 @@
     for(const [path,asset] of pending)asset.img.src=path;
   }
   function readCookie(){const entry=document.cookie.split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName+'='));return entry?decodeURIComponent(entry.slice(cookieName.length+1)):null;}
+  const MESSAGE_CHARACTER_MS=6;
   const messageKeys=new WeakMap(),messageReveals=new Map(),messageSegmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('en',{granularity:'grapheme'}):null;
   function messageLines(element,lines,scope='',restart=false){
     const key=JSON.stringify([scope,lines]);
@@ -100,7 +101,7 @@
   }
   function revealMessages(t){
     for(const [element,reveal] of messageReveals){
-      const end=document.hidden?reveal.characters.length:Math.min(reveal.characters.length,Math.floor((t-reveal.start)/12)+1);
+      const end=document.hidden?reveal.characters.length:Math.min(reveal.characters.length,Math.floor((t-reveal.start)/MESSAGE_CHARACTER_MS)+1);
       while(reveal.shown<end)reveal.characters[reveal.shown++].style.visibility='visible';
       if(reveal.shown===reveal.characters.length){
         // Leave ordinary text once complete, with no per-character styles or animations.
@@ -109,7 +110,7 @@
       }
     }
   }
-  function toast(t){messageLines($('toast'),[t],'',true);$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,Math.max(4500,Array.from(t).length*12+2000));}
+  function toast(t){messageLines($('toast'),[t],'',true);$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,Math.max(4500,Array.from(t).length*MESSAGE_CHARACTER_MS+2000));}
   function readRecord(){
     const candidates=[];let failed=false;
     try{for(const [key,recovered] of [[storageName,false],[backupName,true]]){const raw=window.localStorage?.getItem(key);if(raw)candidates.push({raw,recovered});}}catch{}
