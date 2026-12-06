@@ -1,57 +1,57 @@
-﻿# Browsardry
+# Browsardry
 
-**[実際に遊べる公開版はこちら](https://chocomintice.ccsp.mydns.jp/HPStore/web-benri-tools/Browsardry/)**
+**[Play the public version](https://chocomintice.ccsp.mydns.jp/HPStore/web-benri-tools/Browsardry/)**
 
-ブラウザーで遊べる、一人用のダンジョンRPGです。システムはシンプルなウィザードリーのようなもので、一人称視点で迷宮を探索し、敵と戦い、街へ戻って次の冒険に備えます。
+Browsardry is a single-player dungeon RPG you can play in your browser. Inspired by Wizardry, it keeps things simple. Explore dungeons from a first-person perspective, fight monsters, and return to town to prepare for your next expedition.
 
-シンプルなダンジョンRPGを作りたい、という用途に応えるベース・フレームワークのベアボーンとして作りました。探索・戦闘・街の施設・装備強化・セーブなど、ゲームの土台となる仕組みを備えています。自分のダンジョンRPGを制作する出発点として使っていただければ幸いです。
+The project also serves as a bare-bones framework for building your own dungeon RPG. It includes exploration, combat, town facilities, equipment upgrades, and save support.
 
-**ゲームバランスの調整は微妙です。ご了承ください。**
+**The difficulty balance is still rough.**
 
-## スクリーンショット
+## Screenshots
 
-| 街で冒険の準備 | 迷宮の探索 | 敵との戦闘 |
+| Prepare in town | Explore the dungeon | Fight monsters |
 | --- | --- | --- |
-| ![辺境の街リンドの広場](img/ss1.png) | ![灰の地下墓地の探索画面](img/ss2.png) | ![王宮地下封庫での戦闘画面](img/ss3.png) |
+| ![Town square in Lynd](img/ss1.png) | ![Exploring the Ashen Catacombs](img/ss2.png) | ![Combat in the Sealed Royal Vault](img/ss3.png) |
 
-## どんなゲーム？
+## What to expect
 
-街の酒場で情報を集め、薬屋や宿屋で準備を整えて迷宮へ向かいます。迷宮では地図を埋めながら階段や宝箱を探し、持ち帰った魔法の鉱石で武器・防具を強化して、さらに奥へ進みます。
+Gather information at the tavern, stock up at the apothecary, and rest at the inn before heading into the dungeon. Fill in your map as you look for stairs and treasure chests, then bring magic ore back to town to upgrade your weapons and armor before venturing deeper.
 
-- 3つの街と、全21階からなる3つの迷宮。
-- 一人称視点のマス移動と、コマンド選択式の戦闘。
-- 酒場の会話、回復薬の購入、宿泊、装備強化。
-- 到達済みの階へ移動できる転移の術と、街へ戻る帰還の術。
-- 行動ごとのオートセーブ。PCのキーボード操作とスマートフォンの画面ボタンに対応。
+- Three towns and three dungeons with 21 floors in total.
+- First-person, grid-based movement and menu-driven combat.
+- Tavern conversations, healing potions, inn stays, and equipment upgrades.
+- The Teleport spell takes you to floors you have already reached, and Recall brings you back to town.
+- Autosaves after each action, with keyboard controls on desktop and on-screen buttons on mobile.
 
-各地の迷宮の主を倒し、街に平穏を取り戻すのが冒険の目的です。
+Defeat the dungeon lords to restore peace to the towns.
 
-## ダンジョンの自動生成
+## Dungeon generation
 
-ダンジョンマップには、作者が過去に制作した自動生成アルゴリズムを採用しています。考え方は次の2つの記事で紹介しています。
+The dungeon maps use a procedural generation algorithm the author developed in C#. These two articles describe how it works and are written in Japanese.
 
-- [RPGのダンジョンマップらしきものを自動生成する(C#)](https://stackprobe.hateblo.jp/entry/2019/10/21/011102)
-  壁と通路をランダムに置き、周囲3×3マスの壁の数に応じてマスを更新していく方法です。更新規則を表す「パターン」を変えることで、異なる形の地形を作ります。
-- [RPGのダンジョンマップを自動生成する(C#)](https://stackprobe.hateblo.jp/entry/2019/10/29/230108)
-  生成した地形の孤立した空間を、壁を開けてつなぎます。つなげられない空間は埋め、通路での距離が離れた場所を探して入口と終点を置くことで、探索できる迷宮に仕上げます。
+- [Generating a dungeon-like map for an RPG in C#](https://stackprobe.hateblo.jp/entry/2019/10/21/011102)
+  The algorithm randomly places walls and passages, then updates each tile based on the number of walls in its surrounding 3×3 area. Different rule sets, called patterns, produce different layouts.
+- [Generating an RPG dungeon map in C#](https://stackprobe.hateblo.jp/entry/2019/10/29/230108)
+  The algorithm opens walls to connect isolated areas and fills in areas it cannot connect. It then places the entrance and the endpoint far apart along the passages.
 
-本作では**パターン24と79を、各迷宮の地下1階から階ごとに交互に使用**しました。生成した候補を採用・調整したマップを収録しているため、プレイ中や再読込のたびに地形が変わることはありません。
+The maps alternate between **patterns 24 and 79**, starting with pattern 24 on B1F of each dungeon. The game uses selected and adjusted layouts that stay fixed during play and across reloads.
 
-## 遊び方
+## How to play
 
-`DocRoot/index.html` をブラウザーで開くと起動します。保存して遊ぶ場合は、`DocRoot` の内容をWebサーバーに配置し、HTTP(S)でアクセスしてください。ライブラリのインストールやビルドは不要です。
+Open `DocRoot/index.html` in your browser to start. For save support, serve the contents of `DocRoot` from a web server and open the game over HTTP or HTTPS. No libraries or build step are required.
 
-PCでは `W` / `↑` で前進、`A`・`D` / `←`・`→` で旋回、`S` / `↓` で振り返ります。`1` でアクションを開き、メニューの項目は数字キーで選べます。出口・階段・宝箱・鉱石は、足元で「調べる」を選んで利用します。スマートフォンでは画面上のボタンで操作できます。
+On a keyboard, press `W` or `↑` to move forward, `A` or `←` to turn left, `D` or `→` to turn right, and `S` or `↓` to turn around. Press `1` to open **Actions** and use the number keys to select menu items. To use an exit or stairs, open a chest, or collect ore, stand on the tile and select **Examine**. On mobile, use the on-screen buttons.
 
-進行状況はブラウザーに保存されます。同じ配信元・同じブラウザーで続きを遊んでください。ブラウザーの保存データを削除した場合や、配信元・ブラウザーを変えた場合には自動で引き継がれません。
+Your browser stores your progress. To resume, use the same browser and site origin. Clearing the site's stored data removes the save.
 
-## 制作・改造する方へ
+## Development and modding
 
-HTML / JavaScript / Canvasで実装しています。街・マップ・敵のデータは `DocRoot/data/` にまとめてあり、名前や配置、能力、画像などを編集できます。
+The game uses HTML, JavaScript, and Canvas. Town, map, and enemy data live in `DocRoot/data/`, where you can edit names, placements, stats, and images.
 
-- [開発方針と文書案内](AGENTS.md)
-- [開発・実装仕様、配置・検証手順](DEVELOPMENT.md)
-- [街・マップ・敵データの編集](DATA.md)
-- [画像素材の仕様](ART.md)
-- [ダンジョン制作手順](AGENTS_HowToCreateDungeonMap.md)
-- [開発環境でのテストプレイ方法](AGENTS_HowToTestPlay.md)
+- [Development guidelines and documentation index](AGENTS.md)
+- [Implementation, deployment, and verification](DEVELOPMENT.md)
+- [Editing town, map, and enemy data](DATA.md)
+- [Image asset specifications](ART.md)
+- [Dungeon creation guide](AGENTS_HowToCreateDungeonMap.md)
+- [Browser playtesting guide](AGENTS_HowToTestPlay.md)
