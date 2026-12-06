@@ -12,7 +12,7 @@ The project also serves as a bare-bones framework for building your own dungeon 
 
 | Prepare in town | Explore the dungeon | Fight monsters |
 | --- | --- | --- |
-| ![Town square in Lynd](img/ss1.png) | ![Exploring the Ashen Catacombs](img/ss2.png) | ![Combat in the Sealed Royal Vault](img/ss3.png) |
+| ![Town square in Lynd](img/en/ss1.png) | ![Exploring the Ashen Catacombs](img/en/ss2.png) | ![Combat in the Sealed Royal Vault](img/en/ss3.png) |
 
 ## What to expect
 
