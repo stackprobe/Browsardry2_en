@@ -1,6 +1,6 @@
 # Browsardry
 
-**[Play the public version](https://chocomintice.ccsp.mydns.jp/HPStore/web-benri-tools/Browsardry/)**
+**[Play the public version](https://chocomintice.ccsp.mydns.jp/AutoStore/Browsardry2_en/)**
 
 Browsardry is a single-player dungeon RPG you can play in your browser. Inspired by Wizardry, it keeps things simple. Explore dungeons from a first-person perspective, fight monsters, and return to town to prepare for your next expedition.
 
