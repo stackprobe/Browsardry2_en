@@ -1,4 +1,4 @@
-# Browsardry
+﻿# Browsardry
 
 **[Play the public version](https://chocomintice.ccsp.mydns.jp/AutoStore/Browsardry2_en/)**
 
