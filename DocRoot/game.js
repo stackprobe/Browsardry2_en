@@ -146,6 +146,8 @@
   }
   function beginEnding(){
     ending={story:conversation.ending,page:0};
+    game.s.hp=game.maxHp;
+    game.s.mp=game.maxMp;
     portraitFade=null;
     beginPlaceTransition();
     render();

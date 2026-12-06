@@ -496,7 +496,7 @@ test('タイトルから開始・探索し、壊れた主記録から予備記�
   assert.deepEqual(recovered.state(), entered);
 });
 
-test('最終戦のレベル表示と回復待ちを経て、後日談を読んでも記録が残る', () => {
+test('最終戦のレベル表示と回復待ちを経て、後日談では保存せずに全回復する', () => {
   const final = explorer(2, 9, 'B');
   Object.assign(final.s, { bosses: ['boss:4', 'boss:102'], level: 20, xp: 899, hp: 7, mp: 2 });
   final.interact();
@@ -533,13 +533,22 @@ test('最終戦のレベル表示と回復待ちを経て、後日談を読ん�
   final.restore(game.state());
   final.recall();
   final.visit('tavern');
+  Object.assign(final.s, { hp: 7, mp: 2 });
   saves.set(saveKey, encode(final));
   const epilogue = page(saves);
   epilogue.click('continue');
   epilogue.command(endingCommand);
   epilogue.key('1');
-  const before = [...saves];
+  epilogue.command('No');
+  assert.equal(epilogue.el('hp-label').textContent, 'HP 7 / 216');
+  assert.equal(epilogue.el('mp-label').textContent, 'MP 2 / 72');
+  epilogue.command('End Conversation');
+  epilogue.command(endingCommand);
   epilogue.key('1');
+  const before = [...saves];
+  epilogue.command('Yes');
+  assert.equal(epilogue.el('hp-label').textContent, 'HP 216 / 216');
+  assert.equal(epilogue.el('mp-label').textContent, 'MP 72 / 72');
   epilogue.command('Next');
   epilogue.command('Next');
   epilogue.key('F5');
