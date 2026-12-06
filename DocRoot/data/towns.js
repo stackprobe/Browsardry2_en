@@ -186,9 +186,14 @@ const BrowsardryTowns = [
         "guests": [
           {
             "id": "mirea-reinhard", "name": "Reinhard", "role": "Off-Duty Royal Guard",
+            "dialoguePageSize": 2,
             "afterBossDialogue": ["You put an end to the Oathbound Regent. The orders barking out from below have gone quiet. The sentries can finally breathe easy.", "I'll remember what you did every time I look up at that red banner. Enough talk of duty tonight. Let me raise a glass with you."],
             "image": "./assets/characters/mirea-reinhard.png",
-            "dialogue": ["Serving under the red royal banner was our pride. I never thought I'd see empty suits of armor marching beneath the palace.", "The Sealed Royal Vault has five floors. Get past the Royal Hounds and Hollow Sentinels above, and you'll find Court Shades below. Stop the Oathbound Regent on the deepest floor."]
+            "dialogue": [
+              "Serving under the red royal banner was our pride. I never thought I'd see empty suits of armor marching beneath the palace.",
+              "The Sealed Royal Vault has five floors. Get past the Royal Hounds and Hollow Sentinels above, and you'll find Court Shades below. Stop the Oathbound Regent on the deepest floor.",
+              "Take it from me. If you don't have what it takes to clear at least one dungeon, even the Royal Hounds on the first floor will make short work of you."
+            ]
           },
           {
             "id": "mirea-serena", "name": "Serena", "role": "Royal Archivist",
