@@ -342,7 +342,7 @@ const BrowsardryTowns = [
             "image": "./assets/characters/vald-oswald.png",
             "dialogue": [
               "The ash mist comes from the Sealed Sanctum beneath the cathedral. On B9F, the Ashen Priest-King twists ancient prayers into curses.",
-              "Defeat Lynd's Grave Knight and Mirea's Oathbound Regent, and the final seal will break. When you're ready, examine the altar on the deepest floor and face the source of the mist.",
+              "Before you venture into the sanctum, defeat Lynd's Grave Knight and Mirea's Oathbound Regent. Even with those victories behind you, the first floor will test your mettle. Once both have fallen, the final seal will break. When you reach the deepest floor, examine the altar and face the source of the mist.",
               "Tell me, have you heard of the sanctum's three guardians of gold?",
               "My predecessor told me about them when I was an apprentice sealkeeper. They say the guardians were made long ago, in the city's early days, to protect the wealth offered with prayers.",
               "They are called the Bronze Golem, the Silver Golem, and the Gold Golem. One cast in bronze, one silver as moonlight, and one bright enough to put a lantern to shame...",
