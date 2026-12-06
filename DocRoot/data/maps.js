@@ -8,7 +8,7 @@ const BrowsardryMaps = [
     "town": 0,
     "level": 1,
     "bossEnemy": null,
-    "name": "灰の地下墓地",
+    "name": "Ashen Catacombs",
     "encounterEnemies": [
       0,
       1,
@@ -43,7 +43,7 @@ const BrowsardryMaps = [
     "town": 0,
     "level": 2,
     "bossEnemy": null,
-    "name": "灰の地下墓地",
+    "name": "Ashen Catacombs",
     "encounterEnemies": [
       1,
       2,
@@ -83,7 +83,7 @@ const BrowsardryMaps = [
     "town": 0,
     "level": 3,
     "bossEnemy": null,
-    "name": "灰の地下墓地",
+    "name": "Ashen Catacombs",
     "encounterEnemies": [
       2,
       20,
@@ -138,7 +138,7 @@ const BrowsardryMaps = [
     "town": 0,
     "level": 4,
     "bossEnemy": null,
-    "name": "灰の地下墓地",
+    "name": "Ashen Catacombs",
     "encounterEnemies": [
       20,
       21,
@@ -193,7 +193,7 @@ const BrowsardryMaps = [
     "town": 0,
     "level": 5,
     "bossEnemy": null,
-    "name": "灰の地下墓地",
+    "name": "Ashen Catacombs",
     "encounterEnemies": [
       21,
       22,
@@ -258,7 +258,7 @@ const BrowsardryMaps = [
     "town": 0,
     "level": 6,
     "bossEnemy": null,
-    "name": "灰の地下墓地",
+    "name": "Ashen Catacombs",
     "encounterEnemies": [
       22,
       23,
@@ -328,7 +328,7 @@ const BrowsardryMaps = [
     "town": 0,
     "level": 7,
     "bossEnemy": 3,
-    "name": "灰の地下墓地",
+    "name": "Ashen Catacombs",
     "encounterEnemies": [
       23,
       24,
@@ -402,7 +402,7 @@ const BrowsardryMaps = [
     "id": 100,
     "town": 1,
     "level": 1,
-    "name": "王宮地下封庫",
+    "name": "Sealed Royal Vault",
     "encounterEnemies": [
       12,
       13,
@@ -447,7 +447,7 @@ const BrowsardryMaps = [
     "id": 101,
     "town": 1,
     "level": 2,
-    "name": "王宮地下封庫",
+    "name": "Sealed Royal Vault",
     "encounterEnemies": [
       13,
       14,
@@ -502,7 +502,7 @@ const BrowsardryMaps = [
     "id": 103,
     "town": 1,
     "level": 3,
-    "name": "王宮地下封庫",
+    "name": "Sealed Royal Vault",
     "encounterEnemies": [
       14,
       26,
@@ -557,7 +557,7 @@ const BrowsardryMaps = [
     "id": 104,
     "town": 1,
     "level": 4,
-    "name": "王宮地下封庫",
+    "name": "Sealed Royal Vault",
     "encounterEnemies": [
       26,
       27,
@@ -612,7 +612,7 @@ const BrowsardryMaps = [
     "id": 102,
     "town": 1,
     "level": 5,
-    "name": "王宮地下封庫",
+    "name": "Sealed Royal Vault",
     "encounterEnemies": [
       27,
       28,
@@ -677,7 +677,7 @@ const BrowsardryMaps = [
     "id": 200,
     "town": 2,
     "level": 1,
-    "name": "封印聖廟",
+    "name": "Sealed Sanctum",
     "encounterEnemies": [
       16,
       17,
@@ -752,7 +752,7 @@ const BrowsardryMaps = [
     "id": 201,
     "town": 2,
     "level": 2,
-    "name": "封印聖廟",
+    "name": "Sealed Sanctum",
     "encounterEnemies": [
       17,
       18,
@@ -822,7 +822,7 @@ const BrowsardryMaps = [
     "id": 203,
     "town": 2,
     "level": 3,
-    "name": "封印聖廟",
+    "name": "Sealed Sanctum",
     "encounterEnemies": [
       18,
       30,
@@ -887,7 +887,7 @@ const BrowsardryMaps = [
     "id": 204,
     "town": 2,
     "level": 4,
-    "name": "封印聖廟",
+    "name": "Sealed Sanctum",
     "encounterEnemies": [
       30,
       31,
@@ -947,7 +947,7 @@ const BrowsardryMaps = [
     "id": 205,
     "town": 2,
     "level": 5,
-    "name": "封印聖廟",
+    "name": "Sealed Sanctum",
     "encounterEnemies": [
       31,
       32,
@@ -1002,7 +1002,7 @@ const BrowsardryMaps = [
     "id": 206,
     "town": 2,
     "level": 6,
-    "name": "封印聖廟",
+    "name": "Sealed Sanctum",
     "encounterEnemies": [
       32,
       33,
@@ -1052,7 +1052,7 @@ const BrowsardryMaps = [
     "id": 207,
     "town": 2,
     "level": 7,
-    "name": "封印聖廟",
+    "name": "Sealed Sanctum",
     "encounterEnemies": [
       33,
       34,
@@ -1097,7 +1097,7 @@ const BrowsardryMaps = [
     "id": 208,
     "town": 2,
     "level": 8,
-    "name": "封印聖廟",
+    "name": "Sealed Sanctum",
     "encounterEnemies": [
       34,
       35,
@@ -1142,7 +1142,7 @@ const BrowsardryMaps = [
     "id": 202,
     "town": 2,
     "level": 9,
-    "name": "封印聖廟",
+    "name": "Sealed Sanctum",
     "encounterEnemies": [
       35,
       36,

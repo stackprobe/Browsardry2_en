@@ -409,7 +409,7 @@ function page(records = new Map()) {
   let timerId = 0;
   const timers = new Map();
   const events = {};
-  const context = new Proxy({}, {
+  const context = new Proxy({ measureText: text => ({ width: text.length * 10 }) }, {
     get: (target, key) => target[key] ?? (key.startsWith('create') ? () => ({ addColorStop() {} }) : () => {}),
   });
   const element = () => ({
@@ -478,7 +478,7 @@ test('タイトルから開始・探索し、壊れた主記録から予備記�
   const game = page(saves);
   game.click('start');
   assert.equal(game.state().scene, 'town');
-  game.command('迷宮に入る');
+  game.command('Enter Dungeon');
   const entered = game.state();
   assert.equal(entered.scene, 'dungeon');
   game.key('w');
@@ -518,10 +518,10 @@ test('最終戦のレベル表示と回復待ちを経て、後日談を読ん�
   assert.deepEqual([resumed.state().hp, resumed.state().mp, resumed.state().pendingOutcome], [216, 72, null]);
   game.tick(850);
   assert.deepEqual(game.state(), resumed.state());
-  assert.match(game.el('dialog-body').textContent, /クリアレベル：20/);
+  assert.match(game.el('dialog-body').textContent, /Clear Level: 20/);
 
   const tavern = W.townById[2].facilities.tavern;
-  const endingCommand = `${tavern.endingGuest.name}と話す`;
+  const endingCommand = `Talk to ${tavern.endingGuest.name}`;
   const locked = new W.Adventure(still);
   locked.visit('travel');
   locked.travel(2);
@@ -540,11 +540,11 @@ test('最終戦のレベル表示と回復待ちを経て、後日談を読ん�
   epilogue.key('1');
   const before = [...saves];
   epilogue.key('1');
-  epilogue.command('次へ');
-  epilogue.command('次へ');
+  epilogue.command('Next');
+  epilogue.command('Next');
   epilogue.key('F5');
   epilogue.hide();
-  epilogue.command('タイトルへ戻る');
+  epilogue.command('Return to Title');
   assert.equal(epilogue.el('title-screen').hidden, false);
   assert.deepEqual([...saves], before);
 });

@@ -3,7 +3,7 @@
 const BrowsardryEnemies = [
   {
     "id": 0,
-    "name": "洞穴ねずみ",
+    "name": "Cave Rat",
     "town": 0,
     "boss": false,
     "health": 16,
@@ -14,7 +14,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 1,
-    "name": "骨の兵士",
+    "name": "Bone Soldier",
     "town": 0,
     "boss": false,
     "health": 28,
@@ -25,7 +25,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 2,
-    "name": "夜の盗賊",
+    "name": "Night Thief",
     "town": 0,
     "boss": false,
     "health": 42,
@@ -36,7 +36,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 3,
-    "name": "墓守の騎士",
+    "name": "Grave Knight",
     "town": 0,
     "boss": true,
     "health": 460,
@@ -47,7 +47,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 12,
-    "name": "王都の魔猟犬",
+    "name": "Royal Hound",
     "town": 1,
     "boss": false,
     "health": 210,
@@ -58,7 +58,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 13,
-    "name": "空ろな近衛",
+    "name": "Hollow Sentinel",
     "town": 1,
     "boss": false,
     "health": 255,
@@ -69,7 +69,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 14,
-    "name": "宮廷の亡霊",
+    "name": "Court Shade",
     "town": 1,
     "boss": false,
     "health": 305,
@@ -80,7 +80,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 15,
-    "name": "誓約の摂政",
+    "name": "Oathbound Regent",
     "town": 1,
     "boss": true,
     "health": 850,
@@ -91,7 +91,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 16,
-    "name": "灰の香炉",
+    "name": "Ash Censer",
     "town": 2,
     "boss": false,
     "health": 440,
@@ -102,7 +102,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 17,
-    "name": "堕ちた巡礼者",
+    "name": "Fallen Pilgrim",
     "town": 2,
     "boss": false,
     "health": 501,
@@ -113,7 +113,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 18,
-    "name": "砕翼の聖像",
+    "name": "Broken Seraph",
     "town": 2,
     "boss": false,
     "health": 567,
@@ -124,7 +124,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 19,
-    "name": "灰の祭司王",
+    "name": "Ashen Priest-King",
     "town": 2,
     "boss": true,
     "health": 1760,
@@ -136,7 +136,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 20,
-    "name": "墓穴の大蜘蛛",
+    "name": "Crypt Spider",
     "town": 0,
     "boss": false,
     "health": 60,
@@ -147,7 +147,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 21,
-    "name": "棺の亡者",
+    "name": "Coffin Wight",
     "town": 0,
     "boss": false,
     "health": 82,
@@ -158,7 +158,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 22,
-    "name": "墓荒らしの頭目",
+    "name": "Tomb Raider Chief",
     "town": 0,
     "boss": false,
     "health": 125,
@@ -169,7 +169,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 23,
-    "name": "骸骨の重衛兵",
+    "name": "Bone Guardian",
     "town": 0,
     "boss": false,
     "health": 175,
@@ -180,7 +180,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 24,
-    "name": "弔鐘の亡霊",
+    "name": "Mourning Wraith",
     "town": 0,
     "boss": false,
     "health": 230,
@@ -191,7 +191,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 25,
-    "name": "納骨堂の死霊術師",
+    "name": "Ossuary Necromancer",
     "town": 0,
     "boss": false,
     "health": 285,
@@ -202,7 +202,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 26,
-    "name": "王印の魔道書",
+    "name": "Royal Grimoire",
     "town": 1,
     "boss": false,
     "health": 360,
@@ -213,7 +213,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 27,
-    "name": "封庫の擬態箱",
+    "name": "Vault Mimic",
     "town": 1,
     "boss": false,
     "health": 410,
@@ -224,7 +224,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 28,
-    "name": "鎖の獄吏",
+    "name": "Chain Jailer",
     "town": 1,
     "boss": false,
     "health": 465,
@@ -235,7 +235,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 29,
-    "name": "黒冠の近衛長",
+    "name": "Black Crown Captain",
     "town": 1,
     "boss": false,
     "health": 525,
@@ -246,7 +246,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 30,
-    "name": "燭台の侍者",
+    "name": "Candle Acolyte",
     "town": 2,
     "boss": false,
     "health": 638,
@@ -257,7 +257,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 31,
-    "name": "贖罪の鎖僧",
+    "name": "Penitent Monk",
     "town": 2,
     "boss": false,
     "health": 715,
@@ -268,7 +268,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 32,
-    "name": "聖骸の番人",
+    "name": "Reliquary Keeper",
     "town": 2,
     "boss": false,
     "health": 798,
@@ -279,7 +279,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 33,
-    "name": "沈黙の聖歌隊",
+    "name": "Silent Chorister",
     "town": 2,
     "boss": false,
     "health": 886,
@@ -290,7 +290,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 34,
-    "name": "断罪の司祭",
+    "name": "Judgment Priest",
     "town": 2,
     "boss": false,
     "health": 979,
@@ -301,7 +301,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 35,
-    "name": "聖灰の巨兵",
+    "name": "Sacred Ash Colossus",
     "town": 2,
     "boss": false,
     "health": 1078,
@@ -312,7 +312,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 36,
-    "name": "封印の熾天使",
+    "name": "Sealed Seraph",
     "town": 2,
     "boss": false,
     "health": 1183,
@@ -323,7 +323,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 37,
-    "name": "灰冠の預言者",
+    "name": "Ash Crown Prophet",
     "town": 2,
     "boss": false,
     "health": 1293,
@@ -334,7 +334,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 38,
-    "name": "ブロンズゴーレム",
+    "name": "Bronze Golem",
     "town": 2,
     "boss": false,
     "health": 3000,
@@ -349,7 +349,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 39,
-    "name": "シルバーゴーレム",
+    "name": "Silver Golem",
     "town": 2,
     "boss": false,
     "health": 4500,
@@ -364,7 +364,7 @@ const BrowsardryEnemies = [
   },
   {
     "id": 40,
-    "name": "ゴールドゴーレム",
+    "name": "Gold Golem",
     "town": 2,
     "boss": false,
     "health": 6000,

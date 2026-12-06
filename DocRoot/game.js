@@ -4,7 +4,7 @@
   const MODERATE_ENCOUNTER_PERCENT = 5;
   const LOW_ENCOUNTER_PERCENT = 1.5;
   const defeatDuration=850;
-  const presenceLabels={high:'敵の気配が濃い',moderate:'敵の気配が減ってきた',low:'敵の気配は少ない'};
+  const presenceLabels={high:'Enemies nearby',moderate:'Fewer enemies nearby',low:'Few enemies nearby'};
   const ctx=$('view').getContext('2d'), titleCtx=$('title-canvas').getContext('2d'), mapCtx=$('map').getContext('2d');
   // This game's records are independent of all older save keys.
   const cookieName='browsardry2_save',storageName='browsardry2en_save',backupName='browsardry2en_save_backup';
@@ -77,7 +77,7 @@
     for(const [path,asset] of pending)asset.img.src=path;
   }
   function readCookie(){const entry=document.cookie.split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName+'='));return entry?decodeURIComponent(entry.slice(cookieName.length+1)):null;}
-  const messageKeys=new WeakMap(),messageReveals=new Map(),messageSegmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('ja',{granularity:'grapheme'}):null;
+  const messageKeys=new WeakMap(),messageReveals=new Map(),messageSegmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('en',{granularity:'grapheme'}):null;
   function messageLines(element,lines,scope='',restart=false){
     const key=JSON.stringify([scope,lines]);
     if(!restart&&messageKeys.get(element)===key)return;
@@ -115,22 +115,22 @@
     try{for(const [key,recovered] of [[storageName,false],[backupName,true]]){const raw=window.localStorage?.getItem(key);if(raw)candidates.push({raw,recovered});}}catch{}
     try{const raw=readCookie();if(raw)candidates.push({raw,recovered:false});}catch{failed=true;}
     for(const candidate of candidates)try{return {...candidate,state:W.decode(candidate.raw)};}catch{failed=true;}
-    if(failed)throw Error('保存された記録を読み込めません。');return null;
+    if(failed)throw Error('Could not load the saved adventure.');return null;
   }
   function save(announce=false){
     if(!started||ending)return false;
     try{
       const raw=W.encode(game.s);let saved=false,existingLocal=false;
       try{const storage=window.localStorage;if(storage){const previous=storage.getItem(storageName);existingLocal=!!(previous||storage.getItem(backupName));if(previous){try{W.decode(previous);storage.setItem(backupName,previous);}catch{}}storage.setItem(storageName,raw);saved=storage.getItem(storageName)===raw;}}catch{}
-      if(!saved&&existingLocal)throw Error('保存領域へ書き込めません。前回の記録を保持しています。');
-      if(!saved){const value=encodeURIComponent(raw);if(value.length>3600)throw Error('記録を保存するブラウザーの領域が使えません。');document.cookie=`${cookieName}=${value}; Max-Age=31536000; SameSite=Lax`;if(readCookie()!==raw)throw Error('ブラウザーの保存領域が無効です。');}
-      if(announce)toast('旅の記録を保存しました。');return true;
-    }catch(e){toast('保存できません。'+e.message+(location.protocol==='file:'?' Webサーバー経由で開いてください。':''));return false;}
+      if(!saved&&existingLocal)throw Error('Could not write to storage. Your previous save is intact.');
+      if(!saved){const value=encodeURIComponent(raw);if(value.length>3600)throw Error('Browser storage is unavailable for this save.');document.cookie=`${cookieName}=${value}; Max-Age=31536000; SameSite=Lax`;if(readCookie()!==raw)throw Error('Browser storage is disabled.');}
+      if(announce)toast('Adventure saved.');return true;
+    }catch(e){toast('Could not save. '+e.message+(location.protocol==='file:'?' Open the game through a web server.':''));return false;}
   }
   function numberButton(button,index){button.dataset.shortcut=String(index+1);button.setAttribute('aria-keyshortcuts',String(index+1));}
   function chooseNumber(e,buttons){if(!/^[1-9]$/.test(e.key))return false;e.preventDefault();const button=buttons[Number(e.key)-1];if(button&&!button.disabled)button.onclick();return true;}
-  function syncTitle(){let record=null;try{record=readRecord();}catch{toast('保存された記録を読み込めません。新しい冒険を始められます。');}$('continue').hidden=!record;[$('continue'),$('start')].filter(b=>!b.hidden).forEach(numberButton);if(record){const s=record.state;$('continue').querySelector('span').textContent=`Lv.${s.level} · ${W.townById[s.town].name} · ${s.gold}G`;}}
-  function modal(heading,body,buttons){$('dialog').dataset.kind=heading==='アクション'?'actions':'';lastFocus=document.activeElement;$('dialog-title').textContent=heading;messageLines($('dialog-body'),body,heading,true);$('dialog-buttons').replaceChildren();for(const [index,[text,fn,primary,sub]] of buttons.entries()){const b=document.createElement('button');b.textContent=text;numberButton(b,index);if(sub){const span=document.createElement('span');span.textContent=sub;b.append(span);}if(primary)b.className='primary';b.onclick=()=>{$('dialog').close();if(lastFocus?.isConnected)lastFocus.focus();fn?.();};$('dialog-buttons').append(b);}$('dialog').showModal();}
+  function syncTitle(){let record=null;try{record=readRecord();}catch{toast('Could not load the saved adventure. You can start a new one.');}$('continue').hidden=!record;[$('continue'),$('start')].filter(b=>!b.hidden).forEach(numberButton);if(record){const s=record.state;$('continue').querySelector('span').textContent=`Lv.${s.level} · ${W.townById[s.town].name} · ${s.gold}G`;}}
+  function modal(heading,body,buttons,kind=''){$('dialog').dataset.kind=kind;lastFocus=document.activeElement;$('dialog-title').textContent=heading;messageLines($('dialog-body'),body,heading,true);$('dialog-buttons').replaceChildren();for(const [index,[text,fn,primary,sub]] of buttons.entries()){const b=document.createElement('button');b.textContent=text;numberButton(b,index);if(sub){const span=document.createElement('span');span.textContent=sub;b.append(span);}if(primary)b.className='primary';b.onclick=()=>{$('dialog').close();if(lastFocus?.isConnected)lastFocus.focus();fn?.();};$('dialog-buttons').append(b);}$('dialog').showModal();}
   function portraitOpacity(){if(!portraitFade)return 1;if(portraitFade.start===null)return 0;const t=Math.min(1,Math.max(0,(performance.now()-portraitFade.start)/portraitFade.duration)),ease=t*t*(3-2*t);return portraitFade.from+(portraitFade.to-portraitFade.from)*ease;}
   function talkDialogue(){if(conversation.ending&&endingDeclined)return [conversation.ending.decline];return !conversation.shop&&game.s.bosses.includes(W.bossKey(W.lastFloor(game.s.town)))?(conversation.afterBossDialogue??conversation.dialogue):conversation.dialogue;}
   function hasNextTalkPage(){return (conversationPage+1)*(conversation.dialoguePageSize??Infinity)<talkDialogue().length;}
@@ -162,7 +162,7 @@
   function shopOffer(action){
     if(action==='work'&&!game.canWorkInn)return;
     const owner=game.town.facilities[game.s.facility].owner,s=game.s;
-    const values={cost:action==='rest'?`${game.innCost}G`:action==='buy'?`${game.town.potionCost}G`:`魔法の鉱石1個と${game.upgradeCost(action==='weapon')}G`,effect:action==='weapon'?`攻撃力+6（${game.power} → ${game.power+6}）`:`防御力+6（${game.defense} → ${game.defense+6}）`,count:s.potions};
+    const values={cost:action==='rest'?`${game.innCost}G`:action==='buy'?`${game.town.potionCost}G`:`1 piece of magic ore and ${game.upgradeCost(action==='weapon')}G`,effect:action==='weapon'?`Attack +6 (${game.power} → ${game.power+6})`:`Defense +6 (${game.defense} → ${game.defense+6})`,count:s.potions};
     const guest={...owner,dialogue:(action==='work'?game.town.facilities.inn.work.offer:owner.offers[action]).map(line=>line.replace(/\{(\w+)\}/g,(_,key)=>values[key])),shop:{action,phase:'confirm'}};
     if(conversation?.id===owner.id){conversation=guest;notice=null;render();$('commands').children[0]?.focus({preventScroll:true});}
     else talk(guest);
@@ -184,19 +184,19 @@
     portraitFade={start:performance.now(),from:opacity,to:0,duration:320*opacity};render();
   }
   function closeTalk(){const index=conversation.shop?(conversation.shop.action==='armor'?1:0):tavernGuests().indexOf(conversation);conversation=null;portraitFade=null;notice=null;selection=Math.max(0,index);render();$('commands').children[selection]?.focus({preventScroll:true});}
-  function showMenu(){if(game.s.pendingOutcome||placeTransition||motion||encounter||defeat||portraitFade?.to===0)return;modal('旅のメニュー',[`Lv.${game.s.level} · ${game.s.cleared?'冒険達成':'冒険の途中'} · 行動ごとに自動保存`],[['冒険に戻る',null,true],['記録を保存',()=>save(true)],['記録を読み込む',()=>modal('記録の読込',['現在の状態を保存された記録に置き換えます。'],[['読み込む',load,true],['やめる']])],['保存してタイトルへ',()=>{save();conversation=null;portraitFade=null;notice=null;clearLevelUp();title=true;render();syncTitle();}] ]);}
-  function load(){try{const record=readRecord();if(!record)throw Error('記録がありません。');const original=JSON.parse(record.raw),old=Array.isArray(original),relocated=!old&&(original.town!==record.state.town||original.scene!=='town'&&record.state.scene==='town');game.restore(record.state);clearLevelUp();conversation=null;portraitFade=null;notice=null;started=true;title=false;selection=0;if(game.s.pendingOutcome)resumeOutcome();else if(game.s.scene==='battle')beginEncounter();else render();if(save()){if(record.recovered)toast('予備の記録から復元しました。');else if(old)toast('旧記録を移行しました。能力値・装備・所持品を引き継ぎました。');else if(relocated)toast('世界の更新に合わせ、安全な街へ移動しました。能力値・装備・所持品は引き継いでいます。');}}catch(e){toast('読込できません。'+e.message);}}
+  function showMenu(){if(game.s.pendingOutcome||placeTransition||motion||encounter||defeat||portraitFade?.to===0)return;modal('Travel Menu',[`Lv.${game.s.level} · ${game.s.cleared?'Adventure Complete':'Adventure in Progress'} · Autosaves after each action`],[['Resume',null,true],['Save Game',()=>save(true)],['Load Game',()=>modal('Load Game',['Replace your current progress with the saved adventure?'],[['Load',load,true],['Cancel']])],['Save and Return to Title',()=>{save();conversation=null;portraitFade=null;notice=null;clearLevelUp();title=true;render();syncTitle();}] ]);}
+  function load(){try{const record=readRecord();if(!record)throw Error('No saved adventure found.');const original=JSON.parse(record.raw),old=Array.isArray(original),relocated=!old&&(original.town!==record.state.town||original.scene!=='town'&&record.state.scene==='town');game.restore(record.state);clearLevelUp();conversation=null;portraitFade=null;notice=null;started=true;title=false;selection=0;if(game.s.pendingOutcome)resumeOutcome();else if(game.s.scene==='battle')beginEncounter();else render();if(save()){if(record.recovered)toast('Adventure restored from the backup save.');else if(old)toast('Legacy save upgraded. Your stats, equipment, and items carried over.');else if(relocated)toast('The world has changed. You have been moved to a safe town with your stats, equipment, and items intact.');}}catch(e){toast('Could not load. '+e.message);}}
   function start(){clearLevelUp();game.newGame();conversation=null;portraitFade=null;notice=null;started=true;title=false;selection=0;save();render();}
-  $('start').onclick=()=>{let hasRecord=started;try{hasRecord=hasRecord||!!readRecord();}catch{hasRecord=true;}if(hasRecord)modal('新しい冒険',['現在の冒険の記録を上書きして、最初から始めます。'],[['はじめから',start,true],['やめる']]);else start();};
+  $('start').onclick=()=>{let hasRecord=started;try{hasRecord=hasRecord||!!readRecord();}catch{hasRecord=true;}if(hasRecord)modal('New Adventure',['Start over and overwrite your saved adventure?'],[['New Game',start,true],['Cancel']]);else start();};
   $('continue').onclick=load;$('menu').onclick=showMenu;
-  function updateMapToggleLabel(){$('map-toggle').textContent=(game.s.scene==='dungeon'?'9: ':'')+(mapOpen?'地図を閉じる':'周辺地図');}
+  function updateMapToggleLabel(){$('map-toggle').textContent=(game.s.scene==='dungeon'?'9: ':'')+(mapOpen?'Close Map':'Local Map');}
   $('map-toggle').onclick=()=>{if(game.s.pendingOutcome||placeTransition||motion||encounter||defeat||portraitFade?.to===0)return;mapOpen=!mapOpen;$('map').hidden=!mapOpen;updateMapToggleLabel();};
   const fullMap=$('full-map'),mapScroll=$('full-map-scroll');
   let mapDrag=null,mapDragged=false,mapBodyOverflow='';
   function closeFullMap(){if(fullMap.open)fullMap.close();}
   $('map').setAttribute('role','button');
   $('map').setAttribute('tabindex','0');
-  $('map').setAttribute('aria-label','現在地周辺の探索済み地図（タップで全体表示）');
+  $('map').setAttribute('aria-label','Explored map near your location. Tap for the full map.');
   $('map').onclick=()=>{
     if(placeTransition||motion||encounter||defeat||!mapOpen)return;
     const canvas=$('full-map-canvas'),{width,height}=W.dimensions[game.s.floor];
@@ -223,7 +223,7 @@
   mapScroll.addEventListener('pointerup',e=>{if(mapDrag?.id===e.pointerId)mapDrag=null;});
   mapScroll.addEventListener('pointercancel',()=>{mapDrag=null;mapDragged=true;});
   mapScroll.addEventListener('lostpointercapture',()=>{mapDrag=null;});
-  function showResult(oldLevel,cleared){if(!cleared&&game.s.cleared)modal('冒険達成 — Browsardry',['封印聖廟で灰の祭司王を倒し、灰の霧は晴れた。辺境のリンド、王都ミレア、聖都ヴァルドに平穏が戻る。',`クリアレベル：${oldLevel}`],[['旅を続ける',null,true]]);}
+  function showResult(oldLevel,cleared){if(!cleared&&game.s.cleared)modal('Adventure Complete — Browsardry',['You defeated the Ashen Priest-King in the Sealed Sanctum, and the ash mist lifted. Peace returns to the border town of Lynd, the royal capital of Mirea, and the sacred city of Vald.',`Clear Level: ${oldLevel}`],[['Continue Adventure',null,true]]);}
   // Ordinary travel fades on place changes; successful transfer spells also fade within a floor.
   function placeKey(){const s=game.s;return s.scene==='town'?`town:${s.town}:${s.facility}`:`dungeon:${s.floor}`;}
   function beginPlaceTransition(sleep=false,death=false,transfer=false){
@@ -268,7 +268,7 @@
   function finishLevelRecovery(){
     if(game.s.pendingOutcome!=='levelUp')return;
     game.finishOutcome();levelUpAt=0;save();render();
-    toast(`LEVEL UP · Lv.${game.s.level} — HP・MP全回復`);playLevelUp();
+    toast(`LEVEL UP · Lv.${game.s.level} — HP and MP fully restored`);playLevelUp();
   }
   function clearLevelUp(){levelUpUntil=0;$('level-up-effect').className='';$('level-up-effect').replaceChildren();}
   function playLevelUp(){
@@ -349,53 +349,53 @@
   moveButtons.forEach(b=>b.onclick=()=>navigate(b.dataset.move));
   function showWarp(){
     const targets=game.warpFloors();
-    modal('転移の術',['MP1で、到達済みの階層へ移動します。地下1階は地上出口、その他は上り階段に到着します。'],[
-      ...targets.map(f=>[`地下${W.floors[f].level}階`,()=>run(()=>game.warp(W.floors[f].id),'transfer'),false,`▲ ${W.floors[f].level===1?'地上出口':'上り階段'}へ · MP1 · 魔法の鉱石：${game.s.ores.includes(W.floors[f].oreId)?'取得済み':'未取得'}`]),
-      ['戻る',showActions]
+    modal('Teleport',['Spend 1 MP to travel to a floor you have reached. On B1F you arrive at the exit to town. On other floors you arrive at the stairs up.'],[
+      ...targets.map(f=>[`B${W.floors[f].level}F`,()=>run(()=>game.warp(W.floors[f].id),'transfer'),false,`▲ ${W.floors[f].level===1?'Exit to town':'Stairs up'} · 1 MP · Magic ore: ${game.s.ores.includes(W.floors[f].oreId)?'Collected':'Uncollected'}`]),
+      ['Back',showActions]
     ]);
   }
   function showRecall(){
     if(title||placeTransition||motion||encounter||defeat||$('dialog').open||game.s.scene!=='dungeon')return;
-    modal('帰還の術',['MP3を消費して街へ戻ります。帰還の術を使いますか？'],[
-      ['はい',()=>run(()=>game.recall(),'transfer')],
-      ['いいえ']
+    modal('Recall',['Spend 3 MP to return to town?'],[
+      ['Yes',()=>run(()=>game.recall(),'transfer')],
+      ['No']
     ]);
     $('dialog-buttons').children[1].focus();
   }
   function showActions(){
     if(title||placeTransition||motion||encounter||defeat||$('dialog').open||game.s.scene!=='dungeon')return;
-    modal('アクション',[],[
-      ['調べる',()=>run(()=>game.interact()),true,'足元の出口・階段・宝箱'],
-      ['転移の術',showWarp,false,'MP1 · 到達済みの階層へ'],
-      ['帰還の術',showRecall,false,'MP3 · 街へ戻る'],
-      ['治癒の術',()=>run(()=>game.heal(),'heal'),false,`MP3 · HP+${20+game.s.level*3}`],
-      ['回復薬',()=>run(()=>game.potion()),false,`残り ${game.s.potions} 個 · HP+28`],
-      ['閉じる']
-    ]);
+    modal('Actions',[],[
+      ['Examine',()=>run(()=>game.interact()),true,'Check the tile at your feet'],
+      ['Teleport',showWarp,false,'1 MP · Visit a known floor'],
+      ['Recall',showRecall,false,'3 MP · Return to town'],
+      ['Heal',()=>run(()=>game.heal(),'heal'),false,`3 MP · HP+${20+game.s.level*3}`],
+      ['Healing Potion',()=>run(()=>game.potion()),false,`In stock: ${game.s.potions} · HP+28`],
+      ['Close']
+    ],'actions');
   }
   function commandList(){const s=game.s,town=game.town;
     if(ending){
       if(placeTransition)return [];
-      return ending.page+1<ending.story.pages.length?[['次へ','',nextEndingPage,'modal']]:[['タイトルへ戻る','',finishEnding,'modal']];
+      return ending.page+1<ending.story.pages.length?[['Next','',nextEndingPage,'modal']]:[['Return to Title','',finishEnding,'modal']];
     }
     if(conversation&&!conversation.shop){
-      if(hasNextTalkPage())return [['次へ','話の続きを聞く',nextTalkPage,'modal']];
-      if(conversation.ending&&!endingDeclined)return [['はい','',beginEnding,'modal'],['いいえ','',declineEnding,'modal']];
-      return [['話を終える','酒場の客を選ぶ',finishTalk,'modal']];
+      if(hasNextTalkPage())return [['Next','Hear more',nextTalkPage,'modal']];
+      if(conversation.ending&&!endingDeclined)return [['Yes','',beginEnding,'modal'],['No','',declineEnding,'modal']];
+      return [['End Conversation','Return to the patrons',finishTalk,'modal']];
     }
-    if(conversation?.shop?.phase==='confirm'&&conversation.shop.action==='work')return [['はい','宿の仕事を手伝う',confirmShop,'modal'],['いいえ','仕事をせずに戻る',finishTalk,'modal']];if(conversation?.shop?.phase==='confirm')return [[['weapon','armor'].includes(conversation.shop.action)?'強化する':conversation.shop.action==='rest'?'宿泊する':'購入する','説明した条件で実行',confirmShop,'modal'],['やっぱりやめる','何も消費せずに戻る',finishTalk,'modal']];if(s.scene==='town'){
-    const back=['街の広場へ戻る','別の行き先を選ぶ',()=>game.leave()];
-    if(!s.facility)return [['酒場',town.facilities.tavern.name,()=>game.visit('tavern')],['武器屋',town.facilities.smith.name,()=>game.visit('smith')],['薬屋',town.facilities.pharmacy.name,()=>game.visit('pharmacy')],['宿屋',town.facilities.inn.name,()=>game.visit('inn')],['迷宮に入る',W.floors[W.entryFloor(s.town)].name,()=>game.enter()],['街を出る','行き先と交通費を確認',()=>game.visit('travel')],['回復薬を使う',`所持 ${s.potions}個 · HP+28`,()=>game.potion(),'heal'],['回復魔法を使う',`治癒の術 · MP3 · HP+${20+s.level*3}`,()=>game.heal(),'heal']];
-    if(s.facility==='travel')return [...town.routes.map(r=>[W.townById[r.town].name,`交通費 ${r.cost}G${s.gold<r.cost?' · 金貨が足りません':''}`,()=>game.travel(r.town)]),back];
+    if(conversation?.shop?.phase==='confirm'&&conversation.shop.action==='work')return [['Yes','Help around the inn',confirmShop,'modal'],['No','Decline the work',finishTalk,'modal']];if(conversation?.shop?.phase==='confirm')return [[['weapon','armor'].includes(conversation.shop.action)?'Upgrade':conversation.shop.action==='rest'?'Stay the Night':'Buy','Confirm these terms',confirmShop,'modal'],['Cancel','Return at no cost',finishTalk,'modal']];if(s.scene==='town'){
+    const back=['Back to Town Square','Choose another destination',()=>game.leave()];
+    if(!s.facility)return [['Tavern',town.facilities.tavern.name,()=>game.visit('tavern')],['Smithy',town.facilities.smith.name,()=>game.visit('smith')],['Apothecary',town.facilities.pharmacy.name,()=>game.visit('pharmacy')],['Inn',town.facilities.inn.name,()=>game.visit('inn')],['Enter Dungeon',W.floors[W.entryFloor(s.town)].name,()=>game.enter()],['Leave Town','View destinations and fares',()=>game.visit('travel')],['Use Healing Potion',`In stock: ${s.potions} · HP+28`,()=>game.potion(),'heal'],['Cast Heal',`Heal · 3 MP · HP+${20+s.level*3}`,()=>game.heal(),'heal']];
+    if(s.facility==='travel')return [...town.routes.map(r=>[W.townById[r.town].name,`Fare: ${r.cost}G${s.gold<r.cost?' · Not enough gold':''}`,()=>game.travel(r.town)]),back];
     const commands={
-      tavern:tavernGuests().map(guest=>[guest.name+'と話す',guest.role,()=>talk(guest),'modal']),
-      smith:[['武器を強化',`攻撃+6 · 鉱石1個と${game.upgradeCost(true)}G`,()=>shopOffer('weapon'),'modal'],['防具を強化',`防御+6 · 鉱石1個と${game.upgradeCost(false)}G`,()=>shopOffer('armor'),'modal']],
-      pharmacy:[['回復薬を買う',`${town.potionCost}G · HPを28回復`,()=>shopOffer('buy'),'modal']],
-      inn:[['宿泊する',`${town.innCost}G · HP・MP全回復`,()=>shopOffer('rest'),'modal'],...(game.canWorkInn?[['働かせてもらう',`宿の手伝い · 報酬${town.facilities.inn.work.reward}G`,()=>shopOffer('work'),'modal']]:[])],
+      tavern:tavernGuests().map(guest=>[`Talk to ${guest.name}`,guest.role,()=>talk(guest),'modal']),
+      smith:[['Upgrade Weapon',`Attack +6 · 1 ore + ${game.upgradeCost(true)}G`,()=>shopOffer('weapon'),'modal'],['Upgrade Armor',`Defense +6 · 1 ore + ${game.upgradeCost(false)}G`,()=>shopOffer('armor'),'modal']],
+      pharmacy:[['Buy Healing Potion',`${town.potionCost}G · Restores 28 HP`,()=>shopOffer('buy'),'modal']],
+      inn:[['Stay the Night',`${town.innCost}G · Fully restores HP and MP`,()=>shopOffer('rest'),'modal'],...(game.canWorkInn?[['Help at the Inn',`Earn ${town.facilities.inn.work.reward}G`,()=>shopOffer('work'),'modal']]:[])],
     };return [...commands[s.facility],back];
   }
-    if(s.scene==='dungeon'&&!defeat)return [['アクション','行動を選ぶ',showActions,'modal']];
-    return [['攻撃','武器で攻撃',()=>game.act(0,true),'hit'],['火炎の術','MP4',()=>game.act(1,true),'fire'],['治癒の術','MP3',()=>game.act(2,true),'heal'],['回復薬',`残り ${s.potions} 個`,()=>game.act(3,true),'heal'],['防御','被害を軽減 / MP3未満ならMP+1',()=>game.act(4,true)],['逃走','迷宮へ逃げる',()=>game.act(5,true)]];
+    if(s.scene==='dungeon'&&!defeat)return [['Actions','Choose an action',showActions,'modal']];
+    return [['Attack','Strike with your weapon',()=>game.act(0,true),'hit'],['Flame','4 MP',()=>game.act(1,true),'fire'],['Heal','MP3',()=>game.act(2,true),'heal'],['Healing Potion',`In stock: ${s.potions}`,()=>game.act(3,true),'heal'],['Guard','Reduce damage. Gain 1 MP below 3 MP.',()=>game.act(4,true)],['Flee','Escape into the dungeon',()=>game.act(5,true)]];
   }
   function render(){
     debugInput='';
@@ -407,13 +407,13 @@
     $('title-screen').hidden=!title;$('play').hidden=title;$('menu').hidden=title||!!ending;$('edition').hidden=!title;
     if(title){clearEffect();messageKeys.delete($('journal'));drawTitle();return;}const s=game.s;
     if($('effect').className==='upgrade'&&(s.facility!=='smith'||!conversation))clearEffect();
-    $('region').textContent=game.town.region;$('location').textContent=s.scene==='town'?(s.facility==='travel'?'街の外へ':s.facility?game.town.facilities[s.facility].name:game.town.name):W.floors[s.floor].name;$('floor-badge').textContent=s.scene==='town'?'TOWN':`B${W.floors[s.floor].level}F`;
+    $('region').textContent=game.town.region;$('location').textContent=s.scene==='town'?(s.facility==='travel'?'Town Outskirts':s.facility?game.town.facilities[s.facility].name:game.town.name):W.floors[s.floor].name;$('floor-badge').textContent=s.scene==='town'?'TOWN':`B${W.floors[s.floor].level}F`;
     $('level').textContent=s.level;$('gold').textContent=s.gold.toLocaleString();$('hp-label').textContent=`HP ${s.hp} / ${game.maxHp}`;$('mp-label').textContent=`MP ${s.mp} / ${game.maxMp}`;$('hp-bar').style.width=`${s.hp/game.maxHp*100}%`;$('mp-bar').style.width=`${s.mp/game.maxMp*100}%`;$('xp').textContent=`EXP ${s.xp} / ${game.nextXp}`;
     $('hp-recovery').hidden=title||s.scene!=='battle'||!hpRecovery||hpRecovery.state!==s;
     if(hpRecovery)$('hp-recovery').style.width=`${hpRecovery.hp/game.maxHp*100}%`;
-    $('equipment').textContent=`武器 +${s.weapon}　鎧 +${s.armor}　薬 ${s.potions}　鉱石 ${s.ore}　｜ 攻 ${game.power} / 防 ${game.defense}`;$('position').textContent=s.scene==='town'?(s.cleared?'✦ 冒険達成':'旅の支度'): `${['北','東','南','西'][s.direction]}向き · ${s.x}, ${s.y}`;
-    $('view-caption').textContent=s.scene==='town'?(s.facility==='travel'?'交通費を確認し、次の街を選ぼう。':s.facility?game.town.facilities[s.facility].info[0]:'施設で旅の支度を整えるか、迷宮に入ろう。'):s.scene==='battle'?'一対一の戦い。次の一手を選ぼう。':({'E':'足元：▲ 地上への出口 ─ 調べると街へ','>':`足元：▼ 下り階段 ─ 調べるとB${W.floors[s.floor].level+1}Fへ`,'<':`足元：▲ 上り階段 ─ 調べるとB${W.floors[s.floor].level-1}Fへ`,'O':s.ores.includes(W.floors[s.floor].oreId)?'足元：採掘済みの鉱石':'足元：魔法の鉱石 ─ 調べて回収','C':'足元：宝箱 ─ 調べて開く','B':s.bosses.includes(W.bossKey(s.floor))?'主の間 ─ 静寂が戻った':W.enemyById[W.floors[s.floor].bossEnemy]?.finalBoss?'最終祭壇 ─ 灰の霧の元凶が待つ':'主の間'}[game.tileAt(s.x,s.y)]||'石壁の向こうへ、一歩ずつ。');
-    $('map-toggle').hidden=s.scene!=='dungeon'||!!defeat;$('map').hidden=s.scene!=='dungeon'||!!defeat||!mapOpen;$('movement').hidden=s.scene!=='dungeon'||!!defeat;$('enemy-info').hidden=s.scene!=='battle'||!!encounter;$('encounter-banner').hidden=!encounter;if(s.enemy){$('enemy-name').textContent=(W.enemyById[s.enemy.kind].finalBoss?'◆ 最終決戦 · ':s.enemy.boss?'◆ 迷宮の主 · ':'')+W.names[s.enemy.kind];$('encounter-name').textContent=(W.enemyById[s.enemy.kind].finalBoss?'最終決戦 · ':s.enemy.boss?'迷宮の主 · ':'')+W.names[s.enemy.kind];$('enemy-hp').style.width=`${s.enemy.hp/W.health[s.enemy.kind]*100}%`;}
+    $('equipment').textContent=`Weapon +${s.weapon} · Armor +${s.armor} · Potions ${s.potions} · Ore ${s.ore} · ATK ${game.power} / DEF ${game.defense}`;$('position').textContent=s.scene==='town'?(s.cleared?'✦ Adventure Complete':'Preparing for the journey'): `${['N','E','S','W'][s.direction]} · ${s.x}, ${s.y}`;
+    $('view-caption').textContent=s.scene==='town'?(s.facility==='travel'?'Choose your next destination and check the fare.':s.facility?game.town.facilities[s.facility].info[0]:'Prepare in town or enter the dungeon.'):s.scene==='battle'?'One enemy stands before you. Choose your next move.':({'E':'▲ Exit to town · Examine to leave','>':`▼ Stairs down · Examine to reach B${W.floors[s.floor].level+1}F`,'<':`▲ Stairs up · Examine to reach B${W.floors[s.floor].level-1}F`,'O':s.ores.includes(W.floors[s.floor].oreId)?'Ore already mined':'Magic ore · Examine to collect','C':'Treasure chest · Examine to open','B':s.bosses.includes(W.bossKey(s.floor))?'Dungeon Lord\'s Chamber · All is quiet':W.enemyById[W.floors[s.floor].bossEnemy]?.finalBoss?'Final Altar · The source of the ash mist awaits':'Dungeon Lord\'s Chamber'}[game.tileAt(s.x,s.y)]||'Beyond the stone walls, one step at a time.');
+    $('map-toggle').hidden=s.scene!=='dungeon'||!!defeat;$('map').hidden=s.scene!=='dungeon'||!!defeat||!mapOpen;$('movement').hidden=s.scene!=='dungeon'||!!defeat;$('enemy-info').hidden=s.scene!=='battle'||!!encounter;$('encounter-banner').hidden=!encounter;if(s.enemy){$('enemy-name').textContent=(W.enemyById[s.enemy.kind].finalBoss?'◆ Final Battle · ':s.enemy.boss?'◆ Dungeon Lord · ':'')+W.names[s.enemy.kind];$('encounter-name').textContent=(W.enemyById[s.enemy.kind].finalBoss?'Final Battle · ':s.enemy.boss?'Dungeon Lord · ':'')+W.names[s.enemy.kind];$('enemy-hp').style.width=`${s.enemy.hp/W.health[s.enemy.kind]*100}%`;}
     updateMapToggleLabel();
     $('view-caption').hidden=s.scene==='town';
     const presence=$('enemy-presence');
@@ -425,10 +425,10 @@
       presence.dataset.intensity=intensity;
       presence.textContent=presenceLabels[intensity];
     }
-    $('view').setAttribute('aria-label',conversation?game.town.facilities[s.facility].name+'を背景にした'+conversation.name+'の腰から上の立ち絵':'街・迷宮・敵の様子');
-    let lines=s.scene==='town'?['施設で旅の支度を整えるか、迷宮に入ろう。']:[...game.log];
+    $('view').setAttribute('aria-label',conversation?`Portrait of ${conversation.name} at ${game.town.facilities[s.facility].name}`:'Town, dungeon, or enemy view');
+    let lines=s.scene==='town'?['Prepare in town or enter the dungeon.']:[...game.log];
     if(s.scene==='town'&&s.facility){
-      const info=s.facility==='travel'?['目的地を選ぶと交通費を支払って移動します。金貨が足りない場合は移動できません。']:game.town.facilities[s.facility].info;
+      const info=s.facility==='travel'?['Choose a destination to pay the fare and travel. You need enough gold to make the trip.']:game.town.facilities[s.facility].info;
       lines=[...info];
     }
     if(s.scene==='town'&&notice)lines=[notice];
@@ -436,7 +436,7 @@
     if(ending){
       $('location').textContent=ending.story.title;
       $('floor-badge').textContent='ENDING';
-      $('view').setAttribute('aria-label',ending.story.title+'の背景');
+      $('view').setAttribute('aria-label',ending.story.title+' background');
       lines=placeTransition?[]:ending.story.pages[ending.page];
     }
     if(placeTransition?.death&&!placeTransition.awakened||placeTransition?.sleep==='work')lines=[];
@@ -446,24 +446,24 @@
     const focusedCommand=document.activeElement?.dataset?.command;
     actions=commandList();$('commands').replaceChildren();actions.forEach(([label,sub,fn,effect],i)=>{const b=document.createElement('button');b.dataset.command=String(i);numberButton(b,i);b.textContent=label;if(sub){const span=document.createElement('span');span.textContent=sub;b.append(span);}b.onclick=()=>{if(placeTransition||portraitFade?.to===0)return;effect==='modal'?fn():run(fn,effect);};$('commands').append(b);});
     if(focusedCommand!==undefined)$('commands').children[Math.min(Number(focusedCommand),actions.length-1)]?.focus({preventScroll:true});
-    $('keyboard-note').textContent=ending?'':s.scene==='dungeon'?'1：アクション　W/↑：前進　A/D：旋回　S/↓：振り返る':encounter?'敵と遭遇 ─ 構える…':'1〜9：表示順に選択 · 行動ごとに自動保存';if(encounter)$('view-caption').textContent='敵の気配…次の一手に備えよう。';if(defeat){$('view-caption').textContent=W.names[defeat.enemy.kind]+' を倒した！';$('keyboard-note').textContent='敵を撃破 ─ 余韻が消えるのを待とう。';}lockMotion(!!game.s.pendingOutcome||!!placeTransition||!!encounter||!!defeat||portraitFade?.to===0);draw();drawMap();
+    $('keyboard-note').textContent=ending?'':s.scene==='dungeon'?'1: Actions · W/↑: Forward · A/D: Turn · S/↓: Turn around':encounter?'Enemy sighted · Get ready…':'1–9: Select by position · Autosaves after each action';if(encounter)$('view-caption').textContent='You sense an enemy nearby. Get ready.';if(defeat){$('view-caption').textContent=W.names[defeat.enemy.kind]+' defeated!';$('keyboard-note').textContent='Enemy defeated · Wait a moment.';}lockMotion(!!game.s.pendingOutcome||!!placeTransition||!!encounter||!!defeat||portraitFade?.to===0);draw();drawMap();
   }
   function drawImageError(c,x,y,label,width=400){
     c.save();c.fillStyle='#080e0ce8';c.fillRect(x-width/2,y-34,width,68);
     c.textAlign='center';c.textBaseline='middle';c.fillStyle='#d8b879';c.font='16px "Yu Gothic",Meiryo,sans-serif';c.fillText(label,x,y-13,width-24);
-    c.fillStyle='#ece5d6';c.font='18px "Yu Gothic",Meiryo,sans-serif';c.fillText('画像のダウンロードに失敗しました',x,y+14,width-24);c.restore();
+    c.fillStyle='#ece5d6';c.font='18px "Yu Gothic",Meiryo,sans-serif';c.fillText('Image failed to load',x,y+14,width-24);c.restore();
   }
   // Fit the complete background, preserving its aspect ratio without clipping.
   function drawScenery(c,w,h,scenery){
     c.fillStyle=scenery?.ready?'#080e0c':'#000';
     c.fillRect(0,0,w,h);
-    if(!scenery?.ready){if(scenery?.failed)drawImageError(c,w/2,h*.85,'背景画像');return false;}
+    if(!scenery?.ready){if(scenery?.failed)drawImageError(c,w/2,h*.85,'Background');return false;}
     const img=scenery.img,scale=Math.min(w/img.naturalWidth,h/img.naturalHeight),dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
     c.drawImage(img,0,0,img.naturalWidth,img.naturalHeight,(w-dw)/2,(h-dh)/2,dw,dh);
     return true;
   }
   function drawGuest(){
-    const asset=conversation&&images.get(conversation.image);if(!asset?.ready){if(asset?.failed)drawImageError(ctx,360,210,conversation.name+'の立ち絵');return;}
+    const asset=conversation&&images.get(conversation.image);if(!asset?.ready){if(asset?.failed)drawImageError(ctx,360,210,conversation.name+' portrait');return;}
     // The transparent 480×720 portraits end at the waist and scale with the scenery.
     const img=asset.img,sh=img.naturalHeight*2/3,dh=380,dw=img.naturalWidth*dh/sh;
     // Start only once the image is ready, so slow loading cannot consume the fade.
@@ -528,7 +528,7 @@
     }
 
     const shade=ctx.createRadialGradient(w/2,h/2,20,w/2,h/2,w*.63);shade.addColorStop(0,'transparent');shade.addColorStop(1,'#020a08c9');ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
-    if(texture?.failed)drawImageError(ctx,360,100,'迷宮の壁画像');
+    if(texture?.failed)drawImageError(ctx,360,100,'Dungeon wall texture');
     // Battle and defeat presentations keep the dungeon background free of event bubbles.
     if(s.scene==='battle'||defeat)return;
     // Keep the bubble above the caption, including when a short screen crops the Canvas.
@@ -536,15 +536,17 @@
     landmarks.sort((a,b)=>b.z-a.z).forEach(({t,z,distance,lateral})=>{const x=w/2*(1+lateral/(z*.66)),y=Math.min(markerY,half+h/(2*z));if(x<0||x>=w||depths[Math.floor(x/2)]<z-.2)return;drawLandmark(t,x,y,distance);});
   }
   function drawLandmark(tile,x,y,distance){
-    const label={E:'▲ 地上出口',C:'宝箱',O:'魔法の鉱石','>':'▼ 下り階段','<':'▲ 上り階段',B:W.enemyById[W.floors[game.s.floor].bossEnemy]?.name}[tile];
+    const label={E:'▲ Exit to Town',C:'Treasure Chest',O:'Magic Ore','>':'▼ Stairs Down','<':'▲ Stairs Up',B:W.enemyById[W.floors[game.s.floor].bossEnemy]?.name}[tile];
     // Scale the entire bubble by distance from the player, rather than the rear camera.
-    const size=.85/(1+.7*distance),fontSize=30*size,width=(30*(label.length-(label.includes(' ')?1:0))+28)*size,height=54*size,radius=12*size;
+    const size=.85/(1+.7*distance),fontSize=30*size,height=54*size,radius=12*size;
+    ctx.save();ctx.font=`bold ${fontSize}px "Yu Gothic",Meiryo,sans-serif`;
+    const width=Math.min(704,ctx.measureText(label).width+28*size);
     const cx=Math.max(width/2+8,Math.min(720-width/2-8,x)),left=cx-width/2,right=cx+width/2,bottom=y-14*size,top=bottom-height,tail=Math.max(left+20*size,Math.min(right-20*size,x));
-    ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,4-distance));ctx.fillStyle=tile==='B'?'#a64248':tile==='C'?'#e5cb8f':tile==='O'?'#83d79b':tile==='>'?'#c7a0ef':'#b9d5c2';ctx.shadowColor='#000b';ctx.shadowBlur=12*size;ctx.shadowOffsetY=4*size;
+    ctx.globalAlpha=Math.max(0,Math.min(1,4-distance));ctx.fillStyle=tile==='B'?'#a64248':tile==='C'?'#e5cb8f':tile==='O'?'#83d79b':tile==='>'?'#c7a0ef':'#b9d5c2';ctx.shadowColor='#000b';ctx.shadowBlur=12*size;ctx.shadowOffsetY=4*size;
     // A rounded speech bubble points to the event's projected position on the floor.
     ctx.beginPath();ctx.moveTo(left+radius,top);ctx.lineTo(right-radius,top);ctx.quadraticCurveTo(right,top,right,top+radius);ctx.lineTo(right,bottom-radius);ctx.quadraticCurveTo(right,bottom,right-radius,bottom);
     ctx.lineTo(tail+9*size,bottom);ctx.lineTo(x,y);ctx.lineTo(tail-9*size,bottom);ctx.lineTo(left+radius,bottom);ctx.quadraticCurveTo(left,bottom,left,bottom-radius);ctx.lineTo(left,top+radius);ctx.quadraticCurveTo(left,top,left+radius,top);ctx.closePath();ctx.fill();
-    ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.fillStyle=tile==='B'?'#ffffff':'#14241d';ctx.font=`bold ${fontSize}px "Yu Gothic",Meiryo,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,cx,top+height/2+1);ctx.restore();
+    ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.fillStyle=tile==='B'?'#ffffff':'#14241d';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,cx,top+height/2+1,width-28*size);ctx.restore();
   }
   function draw(){
     if(title)return;const s=game.s;ctx.clearRect(0,0,720,400);
@@ -555,14 +557,14 @@
       if(elapsed<red+black){shadePlace(1,'#8b0000');const t=(elapsed-red)/black;shadePlace(t*t*(3-2*t),'#000000');return;}
       if(elapsed<red+black+blank+hold){
         shadePlace(1,'#000000');
-        if(elapsed>=red+black+blank){ctx.save();ctx.fillStyle='#ede3cc';ctx.font='26px "Yu Mincho",serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('あなたは死にました...',360,180);ctx.font='18px "Yu Mincho",serif';ctx.fillStyle='#9b958a';ctx.fillText('何故か所持金を半分失った...',360,220);ctx.restore();}
+        if(elapsed>=red+black+blank){ctx.save();ctx.fillStyle='#ede3cc';ctx.font='26px "Yu Mincho",serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('You died...',360,180);ctx.font='18px "Yu Mincho",serif';ctx.fillStyle='#9b958a';ctx.fillText('Somehow, you lost half your gold...',360,220);ctx.restore();}
         return;
       }
     }
     if(placeTransition?.sleep){
       const {snapshot,out,hold}=placeTransition;
       if(elapsed<out){ctx.drawImage(snapshot,0,0,720,400);const t=elapsed/out;shadePlace(t*t*(3-2*t),placeTransition.sleep==='work'?'#000000':'#080e0c');return;}
-      if(elapsed<out+hold){shadePlace(1,placeTransition.sleep==='work'?'#000000':'#080e0c');ctx.save();ctx.fillStyle='#ede3cc';ctx.font=placeTransition.sleep==='work'?'40px "Yu Mincho",serif':'20px \"Yu Mincho\",serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(placeTransition.sleep==='work'?'一生懸命働いた！':'ぐっすり眠った……',360,200);ctx.restore();return;}
+      if(elapsed<out+hold){shadePlace(1,placeTransition.sleep==='work'?'#000000':'#080e0c');ctx.save();ctx.fillStyle='#ede3cc';ctx.font=placeTransition.sleep==='work'?'40px "Yu Mincho",serif':'20px \"Yu Mincho\",serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(placeTransition.sleep==='work'?'You worked hard!':'You slept soundly...',360,200);ctx.restore();return;}
     }
     const fade=placeTransition?Math.max(0,Math.min(1,(performance.now()-placeTransition.start)/placeTransition.duration)):1;
     if(placeTransition&&!placeTransition.sleep&&!placeTransition.death&&fade<.5){
@@ -583,7 +585,7 @@
         const fit=Math.min((e.boss?360:310)/w,268/h)*(defeat?1-.14*fade:.88+.12*ease),breathe=defeat?24*fade:encounter?20*(1-ease):Math.sin(frame/700)*3;
         ctx.drawImage(sp.img,x,y,w,h,360-w*fit/2,350-h*fit+breathe,w*fit,h*fit);
       }else{
-        if(sp?.failed)drawImageError(ctx,360,210,W.names[e.kind]+'の画像');
+        if(sp?.failed)drawImageError(ctx,360,210,W.names[e.kind]+' image');
         ctx.fillStyle='#b6ab84';ctx.font='70px Georgia';ctx.textAlign='center';ctx.fillText('◆',360,270);ctx.font='16px sans-serif';ctx.fillText(W.names[e.kind],360,310);
       }
       ctx.restore();
@@ -606,7 +608,7 @@
       if('ECO<>B'.includes(t)){
         const used=t==='O'&&s.ores.includes(W.floors[s.floor].oreId)||t==='C'&&s.chests.includes(W.key(s.floor,x,y))||t==='B'&&s.bosses.includes(W.bossKey(s.floor));
         if(used)continue;c.fillStyle=t==='B'?'#d19476':'#d8c688';c.textAlign='center';c.font='10px monospace';
-        c.fillText(({E:'▲',C:'宝',O:'鉱',B:'敵','>':'▼','<':'▲'})[t],px+7,py+11);
+        c.fillText(({E:'▲',C:'C',O:'O',B:'B','>':'▼','<':'▲'})[t],px+7,py+11);
       }
     }
     const x=(s.x-left)*14+7,y=(s.y-top)*14+7,dX=W.dx[s.direction],dY=W.dy[s.direction];
@@ -635,16 +637,16 @@
         s.bosses=[...new Set([...s.bosses,...bossKeys])];
         s.cleared=W.completed(s);
       }
-      game.say('デバッグモードを有効にしました。');
+      game.say('Debug mode enabled.');
     });
   }
   function showDebugDialog(){
     debugInput='';
     debugBadgeClicks=0;
-    modal('デバッグモード',['デバッグモードを有効にしますか？'],[
-      ['はい',()=>applyDebugMode()],
-      ['はい+α',()=>applyDebugMode(true)],
-      ['いいえ']
+    modal('Debug Mode',['Enable debug mode?'],[
+      ['Yes',()=>applyDebugMode()],
+      ['Yes + Boss Clears',()=>applyDebugMode(true)],
+      ['No']
     ]);
     $('dialog-buttons').children[2].focus();
   }
@@ -666,7 +668,7 @@
     if(k==='f5'||k==='f9'||k==='escape'){e.preventDefault();return;}
     if(!e.repeat&&!placeTransition&&!e.ctrlKey&&!e.altKey&&!e.metaKey)chooseNumber(e,[...$('commands').children]);
     return;
-  }if(readDebugInput(e))return;if(e.altKey||e.ctrlKey||e.metaKey)return;if(fullMap.open){e.preventDefault();if(['escape','enter',' ','9'].includes(k))closeFullMap();else{const delta={arrowleft:[-72,0],arrowright:[72,0],arrowup:[0,-72],arrowdown:[0,72]}[k];if(delta){mapScroll.scrollLeft+=delta[0];mapScroll.scrollTop+=delta[1];}}return;}if(document.activeElement===$('map')&&['enter',' '].includes(k)){e.preventDefault();$('map').onclick();return;}if(!title&&game.s.pendingOutcome||encounter||defeat){e.preventDefault();return;}if(e.repeat)return;if($('dialog').open){chooseNumber(e,[...$('dialog-buttons').children]);return;}if(motion&&directionKeys[k]){e.preventDefault();navigate(directionKeys[k]);return;}if(placeTransition||motion||portraitFade?.to===0){if(actionKeyNames.has(k)||k==='escape'||k==='f5'||k==='f9')e.preventDefault();return;}if(title){chooseNumber(e,[$('continue'),$('start')].filter(b=>!b.hidden));return;}if(k==='escape'){e.preventDefault();if(conversation){if(conversation.shop?.phase==='result')run(()=>game.leave());else finishTalk();return;}if(game.s.scene==='town'&&game.s.facility)run(()=>game.leave());else showMenu();return;}if(k==='f5'){e.preventDefault();save(true);return;}if(k==='f9'){e.preventDefault();modal('記録の読込',['保存された旅の記録を読み込みます。'],[['読み込む',load,true],['やめる']]);return;}const s=game.s;
+  }if(readDebugInput(e))return;if(e.altKey||e.ctrlKey||e.metaKey)return;if(fullMap.open){e.preventDefault();if(['escape','enter',' ','9'].includes(k))closeFullMap();else{const delta={arrowleft:[-72,0],arrowright:[72,0],arrowup:[0,-72],arrowdown:[0,72]}[k];if(delta){mapScroll.scrollLeft+=delta[0];mapScroll.scrollTop+=delta[1];}}return;}if(document.activeElement===$('map')&&['enter',' '].includes(k)){e.preventDefault();$('map').onclick();return;}if(!title&&game.s.pendingOutcome||encounter||defeat){e.preventDefault();return;}if(e.repeat)return;if($('dialog').open){chooseNumber(e,[...$('dialog-buttons').children]);return;}if(motion&&directionKeys[k]){e.preventDefault();navigate(directionKeys[k]);return;}if(placeTransition||motion||portraitFade?.to===0){if(actionKeyNames.has(k)||k==='escape'||k==='f5'||k==='f9')e.preventDefault();return;}if(title){chooseNumber(e,[$('continue'),$('start')].filter(b=>!b.hidden));return;}if(k==='escape'){e.preventDefault();if(conversation){if(conversation.shop?.phase==='result')run(()=>game.leave());else finishTalk();return;}if(game.s.scene==='town'&&game.s.facility)run(()=>game.leave());else showMenu();return;}if(k==='f5'){e.preventDefault();save(true);return;}if(k==='f9'){e.preventDefault();modal('Load Game',['Load your saved adventure?'],[['Load',load,true],['Cancel']]);return;}const s=game.s;
     if(s.scene==='dungeon'){if(k==='9'){e.preventDefault();$('map-toggle').onclick();return;}if(directionKeys[k]){e.preventDefault();navigate(directionKeys[k]);return;}if(k==='r'){e.preventDefault();showRecall();return;}const f={e:()=>game.interact(),p:()=>game.potion()};if(f[k]){e.preventDefault();run(f[k]);return;}}
     if(chooseNumber(e,[...$('commands').children]))return;
     if((s.scene==='town'||s.scene==='battle')&&(k==='arrowup'||k==='arrowdown')){e.preventDefault();selection=(selection+(k==='arrowup'?-1:1)+actions.length)%actions.length;$('commands').children[selection].focus();}

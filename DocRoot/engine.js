@@ -21,11 +21,11 @@ const Browsardry = (() => {
   const text=s=>typeof s==='string'&&s.trim().length>0;
   const image=s=>text(s)&&s.startsWith('./')&&s.length>2&&!s.includes('..')&&!s.includes('\\');
   const uniqueIds=a=>Array.isArray(a)&&a.length>0&&a.every(v=>v&&id(v.id))&&new Set(a.map(v=>v.id)).size===a.length;
-  if(!uniqueIds(towns)||towns.some(t=>!text(t.name)||!text(t.region)||!image(t.image)||(t.travelImage!==undefined&&!image(t.travelImage))||!amount(t.innCost)||!amount(t.potionCost)||!t.facilities||facilities.some(k=>!text(t.facilities[k]?.name)||(t.facilities[k].image!==undefined&&!image(t.facilities[k].image))||!Array.isArray(t.facilities[k].info)||!t.facilities[k].info.length||t.facilities[k].info.some(v=>!text(v)))||!Array.isArray(t.routes)))throw Error('data/towns.js の街定義が不正です。');
+  if(!uniqueIds(towns)||towns.some(t=>!text(t.name)||!text(t.region)||!image(t.image)||(t.travelImage!==undefined&&!image(t.travelImage))||!amount(t.innCost)||!amount(t.potionCost)||!t.facilities||facilities.some(k=>!text(t.facilities[k]?.name)||(t.facilities[k].image!==undefined&&!image(t.facilities[k].image))||!Array.isArray(t.facilities[k].info)||!t.facilities[k].info.length||t.facilities[k].info.some(v=>!text(v)))||!Array.isArray(t.routes)))throw Error('Invalid town definitions in data/towns.js.');
   const townById=Object.fromEntries(towns.map(t=>[t.id,t]));
   const dialogue=lines=>Array.isArray(lines)&&lines.length>0&&lines.every(text);
-  if(towns.some(t=>t.facilities.tavern.guests?.some(g=>g?.afterBossDialogue!==undefined&&!dialogue(g.afterBossDialogue))))throw Error('data/towns.js の討伐後の会話は空でない文章の配列にしてください。');
-  if(towns.some(t=>{const guests=t.facilities.tavern.guests;return !Array.isArray(guests)||guests.length!==3||new Set(guests.map(g=>g?.id)).size!==3||guests.some(g=>!g||!text(g.id)||!text(g.name)||!text(g.role)||!image(g.image)||!Array.isArray(g.dialogue)||!g.dialogue.length||g.dialogue.some(line=>!text(line))||g.dialoguePageSize!==undefined&&(!Number.isSafeInteger(g.dialoguePageSize)||g.dialoguePageSize<1));}))throw Error('data/towns.js の酒場の客は、固有ID・名前・肩書き・立ち絵・会話を持つ3人を定義してください。');
+  if(towns.some(t=>t.facilities.tavern.guests?.some(g=>g?.afterBossDialogue!==undefined&&!dialogue(g.afterBossDialogue))))throw Error('Post-boss dialogue in data/towns.js must be a nonempty array of lines.');
+  if(towns.some(t=>{const guests=t.facilities.tavern.guests;return !Array.isArray(guests)||guests.length!==3||new Set(guests.map(g=>g?.id)).size!==3||guests.some(g=>!g||!text(g.id)||!text(g.name)||!text(g.role)||!image(g.image)||!Array.isArray(g.dialogue)||!g.dialogue.length||g.dialogue.some(line=>!text(line))||g.dialoguePageSize!==undefined&&(!Number.isSafeInteger(g.dialoguePageSize)||g.dialoguePageSize<1));}))throw Error('Define three tavern patrons in data/towns.js, each with a unique ID, name, title, portrait, and dialogue.');
   if(towns.some(t=>{
     const {guests,endingGuest:g}=t.facilities.tavern;
     if(g===undefined)return false;
@@ -34,25 +34,25 @@ const Browsardry = (() => {
       !dialogue(g.dialogue)||!Number.isSafeInteger(g.dialoguePageSize)||g.dialoguePageSize<1||
       !e||!text(e.title)||!image(e.image)||!text(e.decline)||!Array.isArray(e.pages)||e.pages.length<2||
       Array.from(e.pages).some(page=>!dialogue(page));
-  }))throw Error('data/towns.js のエンディングには、酒場の客・会話・背景・後日談を定義してください。');
-  if(towns.some(t=>{const w=t.facilities.inn.work;return w!==undefined&&(!w||!amount(w.goldBelow)||w.goldBelow===0||!amount(w.reward)||w.reward===0||!Array.isArray(w.offer)||!w.offer.length||w.offer.some(line=>!text(line))||!text(w.result));}))throw Error('宿屋の仕事は所持金条件・報酬・確認と結果の台詞を定義してください。');
-  if(towns.some(t=>['smith','pharmacy','inn'].some(k=>{const o=t.facilities[k].owner;return !o||!text(o.id)||!text(o.name)||!text(o.role)||!image(o.image)||!o.offers||(k==='smith'?['weapon','armor']:k==='inn'?['rest']:['buy']).some(a=>!Array.isArray(o.offers[a])||!o.offers[a].length||o.offers[a].some(line=>!text(line)));})))throw Error('data/towns.js の店主はID・名前・肩書き・立ち絵・確認の台詞を定義してください。');
-  if(towns.some(t=>new Set(t.routes.map(r=>r.town)).size!==t.routes.length||t.routes.some(r=>!id(r.town)||!townById[r.town]||r.town===t.id||!amount(r.cost))))throw Error('data/towns.js の交通路が不正です。');
-  if(!uniqueIds(enemies)||enemies.some(e=>!text(e.name)||!id(e.town)||typeof e.boss!=='boolean'||['health','attack','experience','gold'].some(k=>!amount(e[k])||(k==='health'&&e[k]===0))||!image(e.image)||(e.finalBoss!==undefined&&(typeof e.finalBoss!=='boolean'||e.finalBoss&&!e.boss))))throw Error('data/enemies.js の敵定義が不正です。');
-  if(enemies.filter(e=>e.finalBoss).length>1)throw Error('data/enemies.js の最終ボスは1体までです。');
+  }))throw Error('Define a tavern patron, dialogue, background, and epilogue for each ending in data/towns.js.');
+  if(towns.some(t=>{const w=t.facilities.inn.work;return w!==undefined&&(!w||!amount(w.goldBelow)||w.goldBelow===0||!amount(w.reward)||w.reward===0||!Array.isArray(w.offer)||!w.offer.length||w.offer.some(line=>!text(line))||!text(w.result));}))throw Error('Define a gold threshold, reward, offer dialogue, and result line for inn work.');
+  if(towns.some(t=>['smith','pharmacy','inn'].some(k=>{const o=t.facilities[k].owner;return !o||!text(o.id)||!text(o.name)||!text(o.role)||!image(o.image)||!o.offers||(k==='smith'?['weapon','armor']:k==='inn'?['rest']:['buy']).some(a=>!Array.isArray(o.offers[a])||!o.offers[a].length||o.offers[a].some(line=>!text(line)));})))throw Error('Define an ID, name, title, portrait, and offer dialogue for each shopkeeper in data/towns.js.');
+  if(towns.some(t=>new Set(t.routes.map(r=>r.town)).size!==t.routes.length||t.routes.some(r=>!id(r.town)||!townById[r.town]||r.town===t.id||!amount(r.cost))))throw Error('Invalid travel routes in data/towns.js.');
+  if(!uniqueIds(enemies)||enemies.some(e=>!text(e.name)||!id(e.town)||typeof e.boss!=='boolean'||['health','attack','experience','gold'].some(k=>!amount(e[k])||(k==='health'&&e[k]===0))||!image(e.image)||(e.finalBoss!==undefined&&(typeof e.finalBoss!=='boolean'||e.finalBoss&&!e.boss))))throw Error('Invalid enemy definitions in data/enemies.js.');
+  if(enemies.filter(e=>e.finalBoss).length>1)throw Error('Only one final boss may be defined in data/enemies.js.');
   const enemyById=Object.fromEntries(enemies.map(e=>[e.id,e]));
   const rareEnemies=enemies.filter(e=>e.rareEncounter).sort((a,b)=>a.rareEncounter.order-b.rareEncounter.order);
-  if(rareEnemies.some(e=>e.boss||!townById[e.town]||!id(e.rareEncounter.order)||e.rareEncounter.order<1||!id(e.rareEncounter.minFloor)||e.rareEncounter.minFloor<1)||new Set(rareEnemies.map(e=>`${e.town}:${e.rareEncounter.order}`)).size!==rareEnemies.length)throw Error('レア敵の出現条件が不正です。');
-  if(!uniqueIds(floors)||floors.some(f=>!townById[f.town]||!Number.isInteger(f.level)||f.level<1||!text(f.name)||!text(f.oreId)||f.oreId.length>200||!Array.isArray(f.rows)||f.rows.length<3||typeof f.rows[0]!=='string'||f.rows[0].length<3||f.rows.some((r,y)=>typeof r!=='string'||r.length!==f.rows[0].length||!/^[#.E<>CBO]+$/.test(r)||r[0]!=='#'||r.at(-1)!=='#'||(y===0||y===f.rows.length-1)&&!/^#+$/.test(r))))throw Error('data/maps.js のマップ定義が不正です。');
+  if(rareEnemies.some(e=>e.boss||!townById[e.town]||!id(e.rareEncounter.order)||e.rareEncounter.order<1||!id(e.rareEncounter.minFloor)||e.rareEncounter.minFloor<1)||new Set(rareEnemies.map(e=>`${e.town}:${e.rareEncounter.order}`)).size!==rareEnemies.length)throw Error('Invalid rare enemy encounter conditions.');
+  if(!uniqueIds(floors)||floors.some(f=>!townById[f.town]||!Number.isInteger(f.level)||f.level<1||!text(f.name)||!text(f.oreId)||f.oreId.length>200||!Array.isArray(f.rows)||f.rows.length<3||typeof f.rows[0]!=='string'||f.rows[0].length<3||f.rows.some((r,y)=>typeof r!=='string'||r.length!==f.rows[0].length||!/^[#.E<>CBO]+$/.test(r)||r[0]!=='#'||r.at(-1)!=='#'||(y===0||y===f.rows.length-1)&&!/^#+$/.test(r))))throw Error('Invalid map definitions in data/maps.js.');
   const floorIndex=new Map(floors.map((f,i)=>[f.id,i]));
   const townFloors=Object.fromEntries(towns.map(t=>[t.id,floors.map((f,i)=>i).filter(i=>floors[i].town===t.id).sort((a,b)=>floors[a].level-floors[b].level)]));
   if(new Set(floors.map(f=>f.oreId)).size!==floors.length||towns.some(t=>!townFloors[t.id].length||townFloors[t.id].some((i,n,list)=>{
     const f=floors[i],count=c=>f.rows.join('').split(c).length-1;
     return f.level!==n+1||count('O')!==1||count('E')!==(n===0?1:0)||count('<')!==(n>0?1:0)||count('>')!==(n<list.length-1?1:0)||count('B')!==(n===list.length-1?1:0);
-  })))throw Error('data/maps.js の出口・階段・ボス・鉱石の定義が不正です。');
-  if(rareEnemies.some(e=>!townFloors[e.town].some(f=>floors[f].level>=e.rareEncounter.minFloor)))throw Error('レア敵の出現階がありません。');
+  })))throw Error('Invalid exit, stairs, boss, or ore placement in data/maps.js.');
+  if(rareEnemies.some(e=>!townFloors[e.town].some(f=>floors[f].level>=e.rareEncounter.minFloor)))throw Error('No eligible floor for a rare enemy.');
   if(floors.some(f=>!Array.isArray(f.encounterEnemies)||new Set(f.encounterEnemies).size!==f.encounterEnemies.length||f.encounterEnemies.some(n=>!id(n)||!enemyById[n]||enemyById[n].boss||enemyById[n].rareEncounter||enemyById[n].town!==f.town)||
-    (f.rows.some(r=>r.includes('B'))?(!id(f.bossEnemy)||!enemyById[f.bossEnemy]?.boss||enemyById[f.bossEnemy].town!==f.town):f.bossEnemy!==null)||!image(f.wallTexture)))throw Error('data/maps.js の出現敵・ボス・壁テクスチャの定義が不正です。');
+    (f.rows.some(r=>r.includes('B'))?(!id(f.bossEnemy)||!enemyById[f.bossEnemy]?.boss||enemyById[f.bossEnemy].town!==f.town):f.bossEnemy!==null)||!image(f.wallTexture)))throw Error('Invalid encounter enemies, boss, or wall texture in data/maps.js.');
   const maps=floors.map(f=>f.rows),dimensions=floors.map(f=>({width:f.rows[0].length,height:f.rows.length}));
   const totalCells=dimensions.reduce((n,d)=>n+d.width*d.height,0);
   const names=Object.fromEntries(enemies.map(e=>[e.id,e.name])),health=Object.fromEntries(enemies.map(e=>[e.id,e.health]));
@@ -67,7 +67,7 @@ const Browsardry = (() => {
   const lastFloor=town=>townFloors[town].at(-1);
   const finalFloor=lastFloor(towns[0].id);
   const adjacent=(f,n)=>townFloors[floors[f].town][floors[f].level-1+n];
-  const findTile=(f,t)=>{for(let y=0;y<maps[f].length;y++){const x=maps[f][y].indexOf(t);if(x>=0)return [x,y];}throw Error('data/maps.js のイベントがありません。');};
+  const findTile=(f,t)=>{for(let y=0;y<maps[f].length;y++){const x=maps[f][y].indexOf(t);if(x>=0)return [x,y];}throw Error('A map event is missing in data/maps.js.');};
   const chestGold=(f,x,y)=>{const [sx,sy]=findTile(f,floors[f].level===1?'E':'<');return 55+(floors[f].level-1)*45+(Math.abs(x-sx)+Math.abs(y-sy))*5;};
   const layouts=floors.map(f=>{let hash=2166136261;for(const c of f.rows.join('\n'))hash=Math.imul(hash^c.charCodeAt(0),16777619);return (hash>>>0).toString(16);});
   const completed=s=>towns.every(t=>s.bosses.includes(bossKey(lastFloor(t.id))));
@@ -92,24 +92,24 @@ const Browsardry = (() => {
   }
   const list=a=>Array.isArray(a)&&a.length<=100000&&new Set(a).size===a.length&&a.every(v=>typeof v==='string'&&v.length>0&&v.length<=200);
   function validate(s){
-    if(!rareProgress(s?.rareEncounters)||!rareDefeats(s?.rareDefeats))throw Error('レア敵の記録が不正です。');
-    if(!floorEncounterProgress(s?.floorEncounterDefeats))throw Error('遭遇率の記録が不正です。');
-    if(s.lastEncounterEnemy!==null&&!id(s.lastEncounterEnemy))throw Error('直前の遭遇敵の記録が不正です。');
-    if(!s||s.version!==3||!['town','dungeon','battle'].includes(s.scene)||!id(s.town)||!townById[s.town]||!Number.isInteger(s.floor)||!floors[s.floor]||floors[s.floor].town!==s.town)throw Error('冒険の記録が不正です。');
-    if(![null,'rest','work','death','levelUp'].includes(s.pendingOutcome)||s.pendingOutcome==='levelUp'&&(s.scene==='battle'||s.hp<1||s.level<2)||s.pendingOutcome!==null&&s.pendingOutcome!=='levelUp'&&(s.scene!=='town'||(s.pendingOutcome==='death'?s.hp!==0||s.facility!==null:s.facility!=='inn')||s.pendingOutcome==='work'&&(!townById[s.town].facilities.inn.work||s.innWorkEligible)))throw Error('演出待ちの記録が不正です。');
-    if(s.pendingLevelUpFrom!==null&&(!Number.isInteger(s.pendingLevelUpFrom)||s.pendingLevelUpFrom<1||s.pendingLevelUpFrom>=s.level||s.pendingOutcome!=='levelUp'||s.hp>36+(s.pendingLevelUpFrom-1)*9||s.mp>12+(s.pendingLevelUpFrom-1)*3))throw Error('レベルアップ待ちの記録が不正です。');
+    if(!rareProgress(s?.rareEncounters)||!rareDefeats(s?.rareDefeats))throw Error('Invalid rare enemy progress in the save.');
+    if(!floorEncounterProgress(s?.floorEncounterDefeats))throw Error('Invalid encounter progress in the save.');
+    if(s.lastEncounterEnemy!==null&&!id(s.lastEncounterEnemy))throw Error('Invalid last encountered enemy in the save.');
+    if(!s||s.version!==3||!['town','dungeon','battle'].includes(s.scene)||!id(s.town)||!townById[s.town]||!Number.isInteger(s.floor)||!floors[s.floor]||floors[s.floor].town!==s.town)throw Error('Invalid adventure save.');
+    if(![null,'rest','work','death','levelUp'].includes(s.pendingOutcome)||s.pendingOutcome==='levelUp'&&(s.scene==='battle'||s.hp<1||s.level<2)||s.pendingOutcome!==null&&s.pendingOutcome!=='levelUp'&&(s.scene!=='town'||(s.pendingOutcome==='death'?s.hp!==0||s.facility!==null:s.facility!=='inn')||s.pendingOutcome==='work'&&(!townById[s.town].facilities.inn.work||s.innWorkEligible)))throw Error('Invalid pending outcome in the save.');
+    if(s.pendingLevelUpFrom!==null&&(!Number.isInteger(s.pendingLevelUpFrom)||s.pendingLevelUpFrom<1||s.pendingLevelUpFrom>=s.level||s.pendingOutcome!=='levelUp'||s.hp>36+(s.pendingLevelUpFrom-1)*9||s.mp>12+(s.pendingLevelUpFrom-1)*3))throw Error('Invalid pending level-up in the save.');
     const ranges={x:[0,dimensions[s.floor].width-1],y:[0,dimensions[s.floor].height-1],direction:[0,3],level:[1,99],xp:[0,4454],hp:[s.pendingOutcome==='death'?0:1,918],mp:[0,306],gold:[0,100000000],potions:[0,99],weapon:[0,999],armor:[0,999],ore:[0,100000]};
-    for(const [k,[lo,hi]] of Object.entries(ranges))if(!Number.isSafeInteger(s[k])||s[k]<lo||s[k]>hi)throw Error('能力値の記録が不正です。');
-    if(tile(s.floor,s.x,s.y)==='#'||s.hp>36+(s.level-1)*9||s.mp>12+(s.level-1)*3||s.xp>=s.level*45||!(s.facility===null||s.scene==='town'&&[...facilities,'travel'].includes(s.facility)))throw Error('冒険の記録が不正です。');
-    if(typeof s.innWorkEligible!=='boolean')throw Error('宿屋の仕事の記録が不正です。');
-    for(const k of ['explored','chests','bosses','ores'])if(!list(s[k]))throw Error('探索の記録が不正です。');
-    if(!Array.isArray(s.reachedFloors)||s.reachedFloors.length>100000||new Set(s.reachedFloors).size!==s.reachedFloors.length||s.reachedFloors.some(n=>!id(n)))throw Error('到達階層の記録が不正です。');
-    if(typeof s.cleared!=='boolean'||s.cleared!==completed(s))throw Error('探索の記録が不正です。');
-    for(const k of s.explored){const m=/^(\d+):(\d+):(\d+)$/.exec(k),f=m&&floorIndex.get(Number(m[1]));if(!m||f===undefined||Number(m[2])>=dimensions[f].width||Number(m[3])>=dimensions[f].height)throw Error('地図の記録が不正です。');}
+    for(const [k,[lo,hi]] of Object.entries(ranges))if(!Number.isSafeInteger(s[k])||s[k]<lo||s[k]>hi)throw Error('Invalid character stats in the save.');
+    if(tile(s.floor,s.x,s.y)==='#'||s.hp>36+(s.level-1)*9||s.mp>12+(s.level-1)*3||s.xp>=s.level*45||!(s.facility===null||s.scene==='town'&&[...facilities,'travel'].includes(s.facility)))throw Error('Invalid adventure save.');
+    if(typeof s.innWorkEligible!=='boolean')throw Error('Invalid inn work status in the save.');
+    for(const k of ['explored','chests','bosses','ores'])if(!list(s[k]))throw Error('Invalid exploration progress in the save.');
+    if(!Array.isArray(s.reachedFloors)||s.reachedFloors.length>100000||new Set(s.reachedFloors).size!==s.reachedFloors.length||s.reachedFloors.some(n=>!id(n)))throw Error('Invalid visited floors in the save.');
+    if(typeof s.cleared!=='boolean'||s.cleared!==completed(s))throw Error('Invalid exploration progress in the save.');
+    for(const k of s.explored){const m=/^(\d+):(\d+):(\d+)$/.exec(k),f=m&&floorIndex.get(Number(m[1]));if(!m||f===undefined||Number(m[2])>=dimensions[f].width||Number(m[3])>=dimensions[f].height)throw Error('Invalid map progress in the save.');}
     if(s.scene==='battle'){
       const e=s.enemy,def=enemyById[e?.kind];
-      if(!e||!id(e.kind)||!def||def.town!==s.town||!Number.isInteger(e.hp)||e.hp<1||e.hp>def.health||e.boss!==def.boss||def.rareEncounter&&!eligibleRare(s,def)||e.boss&&(floors[s.floor].bossEnemy!==e.kind||tile(s.floor,s.x,s.y)!=='B'||s.bosses.includes(bossKey(s.floor))))throw Error('戦闘の記録が不正です。');
-    }else if(s.enemy!==null)throw Error('戦闘の記録が不正です。');
+      if(!e||!id(e.kind)||!def||def.town!==s.town||!Number.isInteger(e.hp)||e.hp<1||e.hp>def.health||e.boss!==def.boss||def.rareEncounter&&!eligibleRare(s,def)||e.boss&&(floors[s.floor].bossEnemy!==e.kind||tile(s.floor,s.x,s.y)!=='B'||s.bosses.includes(bossKey(s.floor))))throw Error('Invalid battle state in the save.');
+    }else if(s.enemy!==null)throw Error('Invalid battle state in the save.');
     return s;
   }
   function toTown(s,town=s.town){s.floorEncounterDefeats={};s.town=townById[town]?town:towns[0].id;s.floor=entryFloor(s.town);[s.x,s.y]=findTile(s.floor,'E');s.direction=1;s.scene='town';s.facility=null;s.innWorkEligible=false;s.enemy=null;}
@@ -123,12 +123,12 @@ const Browsardry = (() => {
     return JSON.stringify({...s,floor:floors[s.floor].id,floorLayout:layouts[s.floor],explored});
   }
   function legacy(a){
-    if(![1,2].includes(a[0])||![20,21].includes(a.length)||typeof a[16]!=='string'||!/^[0-9a-f]+$/.test(a[16])||a[16].length!==(a[0]===1?143:414)||!['town','dungeon','battle'].includes(a[1]))throw Error('旧記録を読み込めません。');
+    if(![1,2].includes(a[0])||![20,21].includes(a.length)||typeof a[16]!=='string'||!/^[0-9a-f]+$/.test(a[16])||a[16].length!==(a[0]===1?143:414)||!['town','dungeon','battle'].includes(a[1]))throw Error('Could not load the legacy save.');
     const s=initial(),keys=['version','scene','town','floor','x','y','direction','level','xp','hp','mp','gold','potions','weapon','armor','cleared'];
     keys.forEach((k,i)=>s[k]=a[i]);s.version=3;s.facility=null;
     const sizes=[[13,11],[17,13],[21,15],[25,17],[29,19]];
     const oldKey=n=>{let offset=0;for(let f=0;f<sizes.length;f++){const [w,h]=sizes[f];if(n<offset+w*h)return `${f}:${(n-offset)%w}:${Math.floor((n-offset)/w)}`;offset+=w*h;}return null;};
-    if(!id(s.town)||!id(s.floor)||!Number.isInteger(s.x)||!Number.isInteger(s.y)||!Array.isArray(a[17])||!Array.isArray(a[18])||a[17].some(n=>!id(n))||a[18].some(n=>!id(n)))throw Error('旧記録を読み込めません。');
+    if(!id(s.town)||!id(s.floor)||!Number.isInteger(s.x)||!Number.isInteger(s.y)||!Array.isArray(a[17])||!Array.isArray(a[18])||a[17].some(n=>!id(n))||a[18].some(n=>!id(n)))throw Error('Could not load the legacy save.');
     s.chests=a[0]===2?a[17].map(oldKey).filter(Boolean):[];
     s.bosses=a[18].map(n=>`boss:${a[0]===1&&n===1?4:n}`);s.explored=[];
     if(a[0]===2)for(let n=0;n<1655;n++)if(parseInt(a[16][n>>2],16)&1<<(n%4)){const k=oldKey(n),[f,x,y]=k.split(':').map(Number),i=floorIndex.get(f);if(i!==undefined&&x<dimensions[i].width&&y<dimensions[i].height)s.explored.push(k);}
@@ -144,38 +144,38 @@ const Browsardry = (() => {
   }
   function decode(raw){
     let data=JSON.parse(raw);if(Array.isArray(data))data=legacy(data);
-    if(!data||data.version!==3||!['town','dungeon','battle'].includes(data.scene))throw Error('対応していない保存形式です。');
+    if(!data||data.version!==3||!['town','dungeon','battle'].includes(data.scene))throw Error('Unsupported save format.');
     const s=initial();
     s.pendingOutcome=data.pendingOutcome??null;
     s.pendingLevelUpFrom=data.pendingLevelUpFrom??null;
     // Missing rare-enemy fields in existing saves start at zero, with none defeated.
-    if(data.rareEncounters!==undefined){if(!rareProgress(data.rareEncounters))throw Error('レア敵の記録が不正です。');s.rareEncounters={...data.rareEncounters};}
-    if(data.rareDefeats!==undefined){if(!rareDefeats(data.rareDefeats))throw Error('レア敵の記録が不正です。');s.rareDefeats=[...data.rareDefeats];}
+    if(data.rareEncounters!==undefined){if(!rareProgress(data.rareEncounters))throw Error('Invalid rare enemy progress in the save.');s.rareEncounters={...data.rareEncounters};}
+    if(data.rareDefeats!==undefined){if(!rareDefeats(data.rareDefeats))throw Error('Invalid rare enemy progress in the save.');s.rareDefeats=[...data.rareDefeats];}
     // Migrate the former single-floor counter to the saved floor's fixed ID.
-    if(data.encounterDefeats!==undefined&&!id(data.encounterDefeats))throw Error('遭遇率の記録が不正です。');
+    if(data.encounterDefeats!==undefined&&!id(data.encounterDefeats))throw Error('Invalid encounter progress in the save.');
     if(data.floorEncounterDefeats!==undefined){
-      if(!floorEncounterProgress(data.floorEncounterDefeats))throw Error('遭遇率の記録が不正です。');
+      if(!floorEncounterProgress(data.floorEncounterDefeats))throw Error('Invalid encounter progress in the save.');
       s.floorEncounterDefeats={...data.floorEncounterDefeats};
     }else if(data.scene!=='town'&&id(data.floor)&&data.encounterDefeats!==undefined)s.floorEncounterDefeats[data.floor]=data.encounterDefeats;
     for(const k of ['level','xp','hp','mp','gold','potions','weapon','armor','ore','direction']){
-      if(!Number.isSafeInteger(data[k])||data[k]<0||(k==='level'||k==='hp'&&s.pendingOutcome!=='death')&&data[k]<1)throw Error('能力値の記録が不正です。');s[k]=data[k];
+      if(!Number.isSafeInteger(data[k])||data[k]<0||(k==='level'||k==='hp'&&s.pendingOutcome!=='death')&&data[k]<1)throw Error('Invalid character stats in the save.');s[k]=data[k];
     }
     s.level=Math.min(99,s.level);s.xp=Math.min(s.xp,s.level*45-1);s.hp=Math.min(s.hp,36+(s.level-1)*9);s.mp=Math.min(s.mp,12+(s.level-1)*3);
     for(const [k,max] of Object.entries({gold:100000000,potions:99,weapon:999,armor:999,ore:100000}))s[k]=Math.min(max,s[k]);s.direction%=4;
-    for(const k of ['chests','bosses','ores']){if(!list(data[k]))throw Error('探索の記録が不正です。');s[k]=[...data[k]];}
+    for(const k of ['chests','bosses','ores']){if(!list(data[k]))throw Error('Invalid exploration progress in the save.');s[k]=[...data[k]];}
     if(data.reachedFloors!==undefined){
-      if(!Array.isArray(data.reachedFloors)||data.reachedFloors.length>100000||new Set(data.reachedFloors).size!==data.reachedFloors.length||data.reachedFloors.some(n=>!id(n)))throw Error('到達階層の記録が不正です。');
+      if(!Array.isArray(data.reachedFloors)||data.reachedFloors.length>100000||new Set(data.reachedFloors).size!==data.reachedFloors.length||data.reachedFloors.some(n=>!id(n)))throw Error('Invalid visited floors in the save.');
       s.reachedFloors=[...data.reachedFloors];
     }
     // Merge the former carried ore once; new saves only store the owned total.
     if(data.oreBag!==undefined){
-      if(!list(data.oreBag)||data.oreBag.some(k=>!s.ores.includes(k)))throw Error('鉱石の記録が不正です。');
+      if(!list(data.oreBag)||data.oreBag.some(k=>!s.ores.includes(k)))throw Error('Invalid ore progress in the save.');
       s.ore=Math.min(100000,s.ore+data.oreBag.length);
     }
-    if(!Array.isArray(data.explored)||data.explored.length>100000)throw Error('地図の記録が不正です。');
+    if(!Array.isArray(data.explored)||data.explored.length>100000)throw Error('Invalid map progress in the save.');
     if(data.explored.every(k=>typeof k==='string'))s.explored=data.explored.filter(k=>{const m=/^(\d+):(\d+):(\d+)$/.exec(k),f=m&&floorIndex.get(Number(m[1]));return m&&f!==undefined&&Number(m[2])<dimensions[f].width&&Number(m[3])<dimensions[f].height;});
     else for(const entry of data.explored){
-      if(!entry||!id(entry.id)||typeof entry.cells!=='string'||!/^[0-9a-f]+$/.test(entry.cells))throw Error('地図の記録が不正です。');
+      if(!entry||!id(entry.id)||typeof entry.cells!=='string'||!/^[0-9a-f]+$/.test(entry.cells))throw Error('Invalid map progress in the save.');
       const f=floorIndex.get(entry.id);if(f===undefined||entry.layout!==layouts[f])continue;
       const {width,height}=dimensions[f];if(entry.cells.length!==Math.ceil(width*height/4))continue;
       for(let n=0;n<width*height;n++)if(parseInt(entry.cells[n>>2],16)&1<<(n%4))s.explored.push(key(f,n%width,Math.floor(n/width)));
@@ -183,9 +183,9 @@ const Browsardry = (() => {
     if(data.reachedFloors===undefined)s.reachedFloors=recoverReached(data);
     s.explored=[...new Set(s.explored)];s.cleared=completed(s);
     const f=floorIndex.get(data.floor),town=townById[data.town]?data.town:towns[0].id;
-    if(!id(data.town)||!id(data.floor)||!Number.isInteger(data.x)||!Number.isInteger(data.y))throw Error('現在地の記録が不正です。');
+    if(!id(data.town)||!id(data.floor)||!Number.isInteger(data.x)||!Number.isInteger(data.y))throw Error('Invalid saved location.');
     const safe=f!==undefined&&floors[f].town===town&&town===data.town&&(!data.floorLayout||data.floorLayout===layouts[f])&&tile(f,data.x,data.y)!=='#';
-    if(data.innWorkEligible!==undefined&&typeof data.innWorkEligible!=='boolean')throw Error('宿屋の仕事の記録が不正です。');
+    if(data.innWorkEligible!==undefined&&typeof data.innWorkEligible!=='boolean')throw Error('Invalid inn work status in the save.');
     s.town=town;
     if(data.scene==='town'||!safe){toTown(s,town);if(data.scene==='town'&&safe&&[...facilities,'travel'].includes(data.facility))s.facility=data.facility;
       if(s.facility==='inn'){const work=townById[s.town].facilities.inn.work;s.innWorkEligible=data.innWorkEligible??(!!work&&s.gold<work.goldBelow);}
@@ -194,7 +194,7 @@ const Browsardry = (() => {
       Object.assign(s,{scene:data.scene,floor:f,x:data.x,y:data.y,facility:null,enemy:data.enemy});
       if(s.scene==='battle'){
         const e=s.enemy,def=enemyById[e?.kind];
-        if(!e||!id(e.kind)||!Number.isInteger(e.hp)||e.hp<1||typeof e.boss!=='boolean')throw Error('戦闘の記録が不正です。');
+        if(!e||!id(e.kind)||!Number.isInteger(e.hp)||e.hp<1||typeof e.boss!=='boolean')throw Error('Invalid battle state in the save.');
         if(!def||def.town!==s.town||def.boss!==e.boss||def.rareEncounter&&!eligibleRare(s,def)||e.boss&&(floors[f].bossEnemy!==e.kind||tile(f,s.x,s.y)!=='B'||s.bosses.includes(bossKey(f)))){s.scene='dungeon';s.enemy=null;}
         else s.enemy={kind:e.kind,hp:Math.min(e.hp,def.health),boss:e.boss};
       }else s.enemy=null;
@@ -222,54 +222,54 @@ const Browsardry = (() => {
     tileAt(x,y,floor=this.s.floor){const t=tile(floor,x,y);return t==='C'&&this.s.chests.includes(key(floor,x,y))?'.':t;}
     roll(lo,hi){return lo+Math.floor(this.rng()*(hi-lo));}
     say(t){this.log.push(t);if(this.log.length>5)this.log.shift();}
-    restore(s){this.s=validate(s);this.log=[];this.say('旅の記録を読み込みました。');}
-    newGame(){this.s=initial();this.log=[];this.say('街の酒場で迷宮の話を聞き、広場から探索に出かけよう。');}
-    spend(n){if(this.s.gold<n){this.say(`金貨が足りません。必要 ${n}G。`);return false;}this.s.gold-=n;return true;}
-    visit(facility){if(this.s.scene!=='town'||![...facilities,'travel'].includes(facility))return;if(this.s.facility!==facility){const work=this.town.facilities.inn.work;this.s.innWorkEligible=facility==='inn'&&!!work&&this.s.gold<work.goldBelow;}this.s.facility=facility;this.say(facility==='travel'?'次に向かう街を選ぼう。':this.town.facilities[facility].info[0]);}
+    restore(s){this.s=validate(s);this.log=[];this.say('Adventure loaded.');}
+    newGame(){this.s=initial();this.log=[];this.say('Ask around at the tavern, then enter the dungeon from the town square.');}
+    spend(n){if(this.s.gold<n){this.say(`Not enough gold. You need ${n}G.`);return false;}this.s.gold-=n;return true;}
+    visit(facility){if(this.s.scene!=='town'||![...facilities,'travel'].includes(facility))return;if(this.s.facility!==facility){const work=this.town.facilities.inn.work;this.s.innWorkEligible=facility==='inn'&&!!work&&this.s.gold<work.goldBelow;}this.s.facility=facility;this.say(facility==='travel'?'Choose your next destination.':this.town.facilities[facility].info[0]);}
     leave(){if(this.s.scene==='town'){this.s.facility=null;this.s.innWorkEligible=false;}}
-    travel(town){if(this.s.scene!=='town'||this.s.facility!=='travel')return;const route=this.town.routes.find(r=>r.town===town);if(!route||!this.spend(route.cost))return;toTown(this.s,town);this.say(`${this.town.name}に到着。交通費 ${route.cost}G。`);}
+    travel(town){if(this.s.scene!=='town'||this.s.facility!=='travel')return;const route=this.town.routes.find(r=>r.town===town);if(!route||!this.spend(route.cost))return;toTown(this.s,town);this.say(`You arrived in ${this.town.name}. Travel cost: ${route.cost}G.`);}
     rest(defer=false){if(!this.s.pendingOutcome&&this.s.scene==='town'&&this.s.facility==='inn'&&this.spend(this.innCost)){this.s.pendingOutcome='rest';if(!defer)this.finishOutcome();return true;}return false;}
     finishOutcome(){
       const s=this.s,outcome=s.pendingOutcome;if(!outcome)return false;
       s.pendingOutcome=null;s.pendingLevelUpFrom=null;
-      if(outcome==='work'){const work=this.town.facilities.inn.work;s.gold=Math.min(100000000,s.gold+work.reward);this.say(`${work.result} ${work.reward}Gを受け取った。`);}
+      if(outcome==='work'){const work=this.town.facilities.inn.work;s.gold=Math.min(100000000,s.gold+work.reward);this.say(`${work.result} You received ${work.reward}G.`);}
       else{
         s.hp=this.maxHp;s.mp=this.maxMp;
-        if(outcome==='death'){const lost=Math.floor(s.gold/2);s.gold-=lost;this.say(`${s.town===1?'王都の施療院':s.town===2?'聖都の大聖堂':'街の寺院'}で目覚めた。何故か所持金を半分失った...（${lost}G）`);}
-        else this.say(outcome==='levelUp'?'レベルアップでHP・MPが全回復した。':'宿で休み、HPとMPが全回復した。');
+        if(outcome==='death'){const lost=Math.floor(s.gold/2);s.gold-=lost;this.say(`You woke up in ${s.town===1?'the infirmary in Mirea':s.town===2?'the cathedral in Vald':'the temple in Lynd'}. Somehow, you lost half your gold (${lost}G).`);}
+        else this.say(outcome==='levelUp'?'Leveling up fully restored your HP and MP.':'You rested at the inn. HP and MP fully restored.');
       }
       return true;
     }
-    buyPotion(){if(this.s.scene!=='town'||this.s.facility!=='pharmacy')return;if(this.s.potions>=99){this.say('回復薬は99個まで持てます。');return;}if(this.spend(this.town.potionCost)){this.s.potions++;this.say('回復薬を買った。HPを28回復できる。');}}
-    upgrade(weapon){const s=this.s,k=weapon?'weapon':'armor';if(s.scene!=='town'||s.facility!=='smith')return;if(!s.ore){this.say('魔法の鉱石がありません。迷宮で回収し、街へ持ち帰ってください。');return;}if(s[k]>=999){this.say('これ以上は強化できません。');return;}const cost=this.upgradeCost(weapon);if(!this.spend(cost))return;s.ore--;s[k]++;this.say(`${weapon?'武器':'防具'}を強化した！ 魔法の鉱石1個と${cost}Gを使用。`);}
+    buyPotion(){if(this.s.scene!=='town'||this.s.facility!=='pharmacy')return;if(this.s.potions>=99){this.say('You can carry up to 99 healing potions.');return;}if(this.spend(this.town.potionCost)){this.s.potions++;this.say('You bought a healing potion. It restores 28 HP.');}}
+    upgrade(weapon){const s=this.s,k=weapon?'weapon':'armor';if(s.scene!=='town'||s.facility!=='smith')return;if(!s.ore){this.say('You have no magic ore. Find some in the dungeon and bring it back.');return;}if(s[k]>=999){this.say('This equipment is already at its maximum rank.');return;}const cost=this.upgradeCost(weapon);if(!this.spend(cost))return;s.ore--;s[k]++;this.say(`${weapon?'Weapon':'Armor'} upgraded! You spent one piece of magic ore and ${cost}G.`);}
 
     reveal(){const s=this.s,set=new Set(s.explored);if(!s.reachedFloors.includes(floors[s.floor].id))s.reachedFloors.push(floors[s.floor].id);for(let y=s.y-1;y<=s.y+1;y++)for(let x=s.x-1;x<=s.x+1;x++)if(x>=0&&x<dimensions[s.floor].width&&y>=0&&y<dimensions[s.floor].height)set.add(key(s.floor,x,y));s.explored=[...set];}
-    enter(){const s=this.s;if(s.scene!=='town'||s.facility!==null)return;s.floor=entryFloor(s.town);[s.x,s.y]=findTile(s.floor,'E');s.facility=null;s.direction=passageDirection(s.floor,s.x,s.y);s.scene='dungeon';this.reveal();this.say('迷宮に入った。足元の出口を調べると街に戻れる。');}
+    enter(){const s=this.s;if(s.scene!=='town'||s.facility!==null)return;s.floor=entryFloor(s.town);[s.x,s.y]=findTile(s.floor,'E');s.facility=null;s.direction=passageDirection(s.floor,s.x,s.y);s.scene='dungeon';this.reveal();this.say('You entered the dungeon. Examine the exit at your feet to return to town.');}
     turn(n){if(this.s.scene==='dungeon')this.s.direction=(this.s.direction+n+4)%4;}
     move(){const s=this.s;if(s.scene!=='dungeon')return false;const d=s.direction,x=s.x+dx[d],y=s.y+dy[d];
-      if(tile(s.floor,x,y)==='#'){this.say('石壁が行く手を阻む。');return false;}s.x=x;s.y=y;this.reveal();const t=this.tileAt(x,y);
-      if(t==='B'&&!s.bosses.includes(bossKey(s.floor)))this.battle(true);else if(t==='.'&&floors[s.floor].encounterEnemies.length&&this.rng()<this.encounterRate)this.battle(false);else if(t!=='.')this.say({'E':'地上への出口。調べると街へ。','>':'下り階段。調べると地下へ。','<':'上り階段。調べると上の階へ。','C':'古びた宝箱。足元を調べよう。','O':s.ores.includes(floors[s.floor].oreId)?'鉱石は採掘済みだ。':'魔法の鉱石。足元を調べて持ち帰ろう。','B':'迷宮の主の気配はもうない。'}[t]);return true;
+      if(tile(s.floor,x,y)==='#'){this.say('A stone wall blocks your way.');return false;}s.x=x;s.y=y;this.reveal();const t=this.tileAt(x,y);
+      if(t==='B'&&!s.bosses.includes(bossKey(s.floor)))this.battle(true);else if(t==='.'&&floors[s.floor].encounterEnemies.length&&this.rng()<this.encounterRate)this.battle(false);else if(t!=='.')this.say({'E':'Exit to town. Examine it to leave.','>':'Stairs down. Examine them to descend.','<':'Stairs up. Examine them to ascend.','C':'An old chest. Examine it to open it.','O':s.ores.includes(floors[s.floor].oreId)?'The ore has already been mined.':'Magic ore. Examine it to collect it.','B':'You no longer sense the dungeon lord.'}[t]);return true;
     }
     interact(){const s=this.s;if(s.scene!=='dungeon')return;switch(this.tileAt(s.x,s.y)){
       case 'E':this.returnTown();break;
-      case '>':s.floor=adjacent(s.floor,1);[s.x,s.y]=findTile(s.floor,'<');s.direction=passageDirection(s.floor,s.x,s.y);this.reveal();this.say(`地下${floors[s.floor].level}階へ降りた。`);break;
-      case '<':s.floor=adjacent(s.floor,-1);[s.x,s.y]=findTile(s.floor,'>');s.direction=passageDirection(s.floor,s.x,s.y);this.reveal();this.say('階段を上った。');break;
-      case 'C':{const k=key(s.floor,s.x,s.y);s.chests.push(k);const g=chestGold(s.floor,s.x,s.y);s.gold=Math.min(100000000,s.gold+g);s.potions=Math.min(99,s.potions+1);this.say(`宝箱から ${g}G と回復薬を手に入れた。`);break;}
-      case 'O':{const k=floors[s.floor].oreId;if(s.ores.includes(k)){this.say('この階の魔法の鉱石は採掘済みだ。');break;}s.ores.push(k);s.ore=Math.min(100000,s.ore+1);this.say('魔法の鉱石を1個手に入れた！ 武器屋で強化に使える。');break;}
-      case 'B':if(!s.bosses.includes(bossKey(s.floor)))this.battle(true);else this.say('この迷宮の主は倒した。帰還の術で街に戻ろう。');break;
-      default:this.say('ここには何もない。地図を頼りに先へ進もう。');
+      case '>':s.floor=adjacent(s.floor,1);[s.x,s.y]=findTile(s.floor,'<');s.direction=passageDirection(s.floor,s.x,s.y);this.reveal();this.say(`You descended to B${floors[s.floor].level}F.`);break;
+      case '<':s.floor=adjacent(s.floor,-1);[s.x,s.y]=findTile(s.floor,'>');s.direction=passageDirection(s.floor,s.x,s.y);this.reveal();this.say('You climbed the stairs.');break;
+      case 'C':{const k=key(s.floor,s.x,s.y);s.chests.push(k);const g=chestGold(s.floor,s.x,s.y);s.gold=Math.min(100000000,s.gold+g);s.potions=Math.min(99,s.potions+1);this.say(`You found ${g}G and a healing potion in the chest.`);break;}
+      case 'O':{const k=floors[s.floor].oreId;if(s.ores.includes(k)){this.say('You already mined the magic ore on this floor.');break;}s.ores.push(k);s.ore=Math.min(100000,s.ore+1);this.say('You found a piece of magic ore! The smith can use it to upgrade your equipment.');break;}
+      case 'B':if(!s.bosses.includes(bossKey(s.floor)))this.battle(true);else this.say('You have defeated this dungeon lord. Cast Recall to return to town.');break;
+      default:this.say('There is nothing here. Use the map to find your way.');
     }}
-    returnTown(){toTown(this.s);this.say('街へ戻った。次の探索に備えよう。');}
-    recall(){const s=this.s;if(s.scene!=='dungeon')return;if(s.mp<3){this.say('帰還にはMPが3必要。出口まで歩いて戻ろう。');return;}s.mp-=3;this.returnTown();}
+    returnTown(){toTown(this.s);this.say('You returned to town. Prepare for your next expedition.');}
+    recall(){const s=this.s;if(s.scene!=='dungeon')return;if(s.mp<3){this.say('Recall costs 3 MP. Walk back to the exit.');return;}s.mp-=3;this.returnTown();}
     warpFloors(){const list=townFloors[this.s.town],deepest=Math.max(1,...list.filter(f=>this.s.reachedFloors.includes(floors[f].id)).map(f=>floors[f].level));return list.filter(f=>floors[f].level<=deepest);}
     warp(floorId){
       const s=this.s;if(s.scene!=='dungeon')return;
       const f=floorIndex.get(floorId);
-      if(!this.warpFloors().includes(f)){this.say('到達済みの階層を選んでください。');return;}
-      if(s.mp<1){this.say('転移の術にはMPが1必要。');return;}
-      s.mp--;s.floor=f;[s.x,s.y]=findTile(f,floors[f].level===1?'E':'<');s.direction=passageDirection(f,s.x,s.y);this.reveal();this.say(`転移の術で地下${floors[f].level}階の${floors[f].level===1?'地上出口':'上り階段'}へ移動した。`);
+      if(!this.warpFloors().includes(f)){this.say('Choose a floor you have already reached.');return;}
+      if(s.mp<1){this.say('Teleport costs 1 MP.');return;}
+      s.mp--;s.floor=f;[s.x,s.y]=findTile(f,floors[f].level===1?'E':'<');s.direction=passageDirection(f,s.x,s.y);this.reveal();this.say(`You teleported to ${floors[f].level===1?'the exit to town':'the stairs up'} on B${floors[f].level}F.`);
     }
-    battle(boss){const s=this.s,floor=floors[s.floor],pool=floor.encounterEnemies;if(boss?floor.bossEnemy===null:!pool.length)return;if(boss&&enemyById[floor.bossEnemy].finalBoss){const remaining=towns.filter(t=>t.id!==s.town&&!s.bosses.includes(bossKey(lastFloor(t.id))));if(remaining.length){this.say('祭壇は二つの誓約に封じられている。'+remaining.map(t=>t.name+'の迷宮の主').join('と')+'を倒そう。');return;}}let kind;
+    battle(boss){const s=this.s,floor=floors[s.floor],pool=floor.encounterEnemies;if(boss?floor.bossEnemy===null:!pool.length)return;if(boss&&enemyById[floor.bossEnemy].finalBoss){const remaining=towns.filter(t=>t.id!==s.town&&!s.bosses.includes(bossKey(lastFloor(t.id))));if(remaining.length){this.say(`The altar is bound by two oaths. Defeat the dungeon ${remaining.length===1?'lord':'lords'} in ${remaining.map(t=>t.name).join(' and ')} to break the seal.`);return;}}let kind;
       if(boss)kind=floor.bossEnemy;
       else{
         const rare=rareTarget(s);
@@ -283,28 +283,28 @@ const Browsardry = (() => {
           if(kind===s.lastEncounterEnemy)kind=pool[this.roll(0,pool.length)];
         }
       }
-      s.lastEncounterEnemy=kind;s.enemy={kind,hp:health[kind],boss};s.scene='battle';this.say(`${names[kind]} が現れた！`);}
-    potion(){const s=this.s;if(s.scene==='battle'){this.act(3);return;}if(s.hp===this.maxHp){this.say('HPはすでに満タンです。');return;}if(!s.potions){this.say('回復薬がありません。');return;}s.potions--;s.hp=Math.min(this.maxHp,s.hp+28);this.say('回復薬でHPを28回復した。');}
-    heal(){const s=this.s;if(s.scene!=='dungeon'&&(s.scene!=='town'||s.facility!==null))return;if(s.hp===this.maxHp){this.say('HPはすでに満タンです。');return;}if(s.mp<3){this.say('治癒の術にはMPが3必要。');return;}s.mp-=3;s.hp=Math.min(this.maxHp,s.hp+20+s.level*3);this.say('治癒の術で傷が癒えた。');}
+      s.lastEncounterEnemy=kind;s.enemy={kind,hp:health[kind],boss};s.scene='battle';this.say(`${names[kind]} appeared!`);}
+    potion(){const s=this.s;if(s.scene==='battle'){this.act(3);return;}if(s.hp===this.maxHp){this.say('Your HP is already full.');return;}if(!s.potions){this.say('You have no healing potions.');return;}s.potions--;s.hp=Math.min(this.maxHp,s.hp+28);this.say('You used a healing potion and restored 28 HP.');}
+    heal(){const s=this.s;if(s.scene!=='dungeon'&&(s.scene!=='town'||s.facility!==null))return;if(s.hp===this.maxHp){this.say('Your HP is already full.');return;}if(s.mp<3){this.say('Heal costs 3 MP.');return;}s.mp-=3;s.hp=Math.min(this.maxHp,s.hp+20+s.level*3);this.say('Heal mended your wounds.');}
     act(action,defer=false){const s=this.s,e=s.enemy;if(s.pendingOutcome||s.scene!=='battle'||!e)return;let damage=0,guard=false;
       switch(action){
         case 0:damage=this.power+this.roll(-3,5);break;
-        case 1:if(s.mp<4){this.say('火炎の術にはMPが4必要。');return;}s.mp-=4;damage=([38,39,40].includes(e.kind)?500:s.level<=5?18+s.level*4:33+s.level)+this.roll(0,6);break;
-        case 2:if(s.mp<3){this.say('治癒の術にはMPが3必要。');return;}if(s.hp===this.maxHp){this.say('HPはすでに満タンです。');return;}s.mp-=3;s.hp=Math.min(this.maxHp,s.hp+20+s.level*3);this.say('治癒の術で傷が癒えた。');break;
-        case 3:if(!s.potions){this.say('回復薬がありません。');return;}if(s.hp===this.maxHp){this.say('HPはすでに満タンです。');return;}s.potions--;s.hp=Math.min(this.maxHp,s.hp+28);this.say('回復薬でHPを28回復した。');break;
-        case 4:guard=true;if(s.mp<3){s.mp++;this.say('身を守り、MPを1回復した。');}else this.say('身を守った。');break;
-        case 5:if(this.rng()<.65){if(enemyById[e.kind].rareEncounter)s.rareEncounters[e.kind]=0;const x=s.x-dx[s.direction],y=s.y-dy[s.direction];if(tile(s.floor,x,y)!=='#'){s.x=x;s.y=y;}s.enemy=null;s.scene='dungeon';this.reveal();this.say('敵から逃げ切った。');return;}this.say('逃げ道をふさがれた！');break;
+        case 1:if(s.mp<4){this.say('Flame costs 4 MP.');return;}s.mp-=4;damage=([38,39,40].includes(e.kind)?500:s.level<=5?18+s.level*4:33+s.level)+this.roll(0,6);break;
+        case 2:if(s.mp<3){this.say('Heal costs 3 MP.');return;}if(s.hp===this.maxHp){this.say('Your HP is already full.');return;}s.mp-=3;s.hp=Math.min(this.maxHp,s.hp+20+s.level*3);this.say('Heal mended your wounds.');break;
+        case 3:if(!s.potions){this.say('You have no healing potions.');return;}if(s.hp===this.maxHp){this.say('Your HP is already full.');return;}s.potions--;s.hp=Math.min(this.maxHp,s.hp+28);this.say('You used a healing potion and restored 28 HP.');break;
+        case 4:guard=true;if(s.mp<3){s.mp++;this.say('You guarded and recovered 1 MP.');}else this.say('You guarded.');break;
+        case 5:if(this.rng()<.65){if(enemyById[e.kind].rareEncounter)s.rareEncounters[e.kind]=0;const x=s.x-dx[s.direction],y=s.y-dy[s.direction];if(tile(s.floor,x,y)!=='#'){s.x=x;s.y=y;}s.enemy=null;s.scene='dungeon';this.reveal();this.say('You escaped.');return;}this.say('The enemy blocked your escape!');break;
         default:return;
       }
       const healedHp=action===2||action===3?s.hp:null;
-      if(damage){e.hp-=damage;this.say(`${names[e.kind]} に ${damage} ダメージ。`);}if(e.hp<=0){this.victory(e,defer);return;}
-      let hit=Math.max(1,attacks[e.kind]+this.roll(-2,4)-this.defense);if(guard)hit=Math.max(1,Math.floor(hit/3));s.hp-=hit;this.say(`${names[e.kind]} の攻撃！ ${hit} ダメージ。`);
+      if(damage){e.hp-=damage;this.say(`You dealt ${damage} damage to ${names[e.kind]}.`);}if(e.hp<=0){this.victory(e,defer);return;}
+      let hit=Math.max(1,attacks[e.kind]+this.roll(-2,4)-this.defense);if(guard)hit=Math.max(1,Math.floor(hit/3));s.hp-=hit;this.say(`${names[e.kind]} attacked for ${hit} damage!`);
       if(s.hp<=0){s.hp=0;this.returnTown();s.pendingOutcome='death';if(!defer)this.finishOutcome();}
       return {healedHp};
     }
-    victory(e,defer=false){const s=this.s;if(enemyById[e.kind].rareEncounter&&!s.rareDefeats.includes(e.kind))s.rareDefeats.push(e.kind);if(this.encounterRate>MIN_ENCOUNTER_PERCENT/100){const id=floors[s.floor].id;s.floorEncounterDefeats[id]=(s.floorEncounterDefeats[id]??0)+1;}s.gold=Math.min(100000000,s.gold+gold[e.kind]);s.xp+=experience[e.kind];this.say(`勝利！ ${experience[e.kind]} EXP / ${gold[e.kind]}G を獲得。`);
-      while(s.xp>=this.nextXp&&s.level<99){s.xp-=this.nextXp;if(defer)s.pendingLevelUpFrom??=s.level;s.level++;if(defer)s.pendingOutcome='levelUp';else{s.hp=this.maxHp;s.mp=this.maxMp;}this.say(`レベル ${s.level} に上がった！${defer?'':' HP・MPが全回復。'}`);}if(s.level===99)s.xp=Math.min(s.xp,this.nextXp-1);
-      if(e.boss){const k=bossKey(s.floor);if(!s.bosses.includes(k))s.bosses.push(k);s.cleared=completed(s);this.say(`${enemyById[e.kind].finalBoss?'灰の霧の元凶を倒した！':floors[s.floor].name+'の主を倒した！'}${s.cleared?' すべての街に平穏が戻る。冒険達成！':' 他の街の酒場でも情報を集めよう。'}`);}s.scene='dungeon';s.enemy=null;
+    victory(e,defer=false){const s=this.s;if(enemyById[e.kind].rareEncounter&&!s.rareDefeats.includes(e.kind))s.rareDefeats.push(e.kind);if(this.encounterRate>MIN_ENCOUNTER_PERCENT/100){const id=floors[s.floor].id;s.floorEncounterDefeats[id]=(s.floorEncounterDefeats[id]??0)+1;}s.gold=Math.min(100000000,s.gold+gold[e.kind]);s.xp+=experience[e.kind];this.say(`Victory! You earned ${experience[e.kind]} EXP and ${gold[e.kind]}G.`);
+      while(s.xp>=this.nextXp&&s.level<99){s.xp-=this.nextXp;if(defer)s.pendingLevelUpFrom??=s.level;s.level++;if(defer)s.pendingOutcome='levelUp';else{s.hp=this.maxHp;s.mp=this.maxMp;}this.say(`You reached level ${s.level}!${defer?'':' HP and MP fully restored.'}`);}if(s.level===99)s.xp=Math.min(s.xp,this.nextXp-1);
+      if(e.boss){const k=bossKey(s.floor);if(!s.bosses.includes(k))s.bosses.push(k);s.cleared=completed(s);this.say(`${enemyById[e.kind].finalBoss?'You defeated the source of the ash mist!':'You defeated the lord of the '+floors[s.floor].name+'!'}${s.cleared?' Peace has returned to all three towns. Adventure complete!':' Visit the other taverns to learn about their dungeons.'}`);}s.scene='dungeon';s.enemy=null;
     }
   }
   return {Adventure,rareEnemies,towns,townById,townFloors,facilities,floors,enemies,enemyById,maps,dimensions,totalCells,finalFloor,entryFloor,lastFloor,adjacent,findTile,chestGold,names,health,dx,dy,tile,key,bossKey,completed,validate,encode,decode,MIN_ENCOUNTER_PERCENT};
