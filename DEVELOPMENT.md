@@ -105,7 +105,7 @@ localhost・ループバックアドレスや`file:`でも通常のゲームと�
 
 ## セーブとゲーム更新
 
-行動ごとにブラウザーの`localStorage`の`browsardry2_save`へ自動保存し、直前の有効な記録を`browsardry2_save_backup`へ残します。主記録が壊れていれば予備から復元します。保存領域が使えない場合は容量内で`browsardry2_save` Cookieに保存します。旧キー（`browsardry_save`・`browsardry_save_backup`・`uizaadorii_v1`・`browsardry2`・`browsardry2_backup`）は読み込み・書き込み・削除せず、新キーと完全に独立して扱います。旧キーだけがある場合は新しい冒険から開始します。
+行動ごとにブラウザーの`localStorage`の`browsardry2en_save`へ自動保存し、直前の有効な記録を`browsardry2en_save_backup`へ残します。主記録が壊れていれば予備から復元します。保存領域が使えない場合は容量内で`browsardry2_save` Cookieに保存します。旧`localStorage`キー（`browsardry2_save`・`browsardry2_save_backup`・`browsardry_save`・`browsardry_save_backup`・`browsardry2`・`browsardry2_backup`）と旧Cookieキー（`uizaadorii_v1`・`browsardry2`）は読み込み・書き込み・削除しません。旧キーだけがある場合は新しい冒険から開始します。
 
 街・階・敵の固定IDを保存するため、データの並べ替えや名前の変更に対応します。街・階の廃止や地形の変更で現在地が使えなくなった場合は、安全な街へ移動して再開します。装備・能力・所持品・採掘済み記録などは引き継ぎます。廃止された敵との戦闘は終了し、探索へ戻ります。
 

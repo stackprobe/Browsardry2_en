@@ -400,8 +400,8 @@ test('配信画像の参照先・PNG形式・用途別の寸法', () => {
 // The playtest checklist covers browser layout and image rendering.
 const html = read('index.html');
 const scripts = [...html.matchAll(/<script defer src="([^"]+)"/g)].map(([, src]) => read(src)).join('\n');
-const saveKey = 'browsardry2_save';
-const backupKey = 'browsardry2_save_backup';
+const saveKey = 'browsardry2en_save';
+const backupKey = 'browsardry2en_save_backup';
 
 function page(records = new Map()) {
   let now = 0;

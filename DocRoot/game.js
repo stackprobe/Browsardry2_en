@@ -7,7 +7,7 @@
   const presenceLabels={high:'敵の気配が濃い',moderate:'敵の気配が減ってきた',low:'敵の気配は少ない'};
   const ctx=$('view').getContext('2d'), titleCtx=$('title-canvas').getContext('2d'), mapCtx=$('map').getContext('2d');
   // This game's records are independent of all older save keys.
-  const cookieName='browsardry2_save',storageName='browsardry2_save',backupName='browsardry2_save_backup';
+  const cookieName='browsardry2_save',storageName='browsardry2en_save',backupName='browsardry2en_save_backup';
   let hpRecovery=null, debugInput='', debugBadgeClicks=0;
   let ending=null, endingDeclined=false;
   let title=true, started=false, mapOpen=false, lastFocus=null, toastTimer, frame=0, selection=0, actions=[], motion=null, bufferedMove=null, encounter=null, defeat=null, placeTransition=null, conversation=null, conversationPage=0, portraitFade=null, notice=null, levelUpUntil=0, levelUpAt=0;

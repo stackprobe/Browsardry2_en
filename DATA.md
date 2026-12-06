@@ -211,9 +211,9 @@ version 3の保存データの `rareEncounters` は敵の固定IDをキー、出
 
 ## セーブと更新時の互換性
 
-保存形式はversion 3のオブジェクト形式です。通常は`localStorage`の`browsardry2_save`に自動保存し、直前の有効な記録を`browsardry2_save_backup`へ残します。主記録が壊れていれば予備記録から復元します。保存領域が使えない場合、容量内なら`browsardry2_save` Cookieへ保存します。既存のローカル記録を更新できない場合は、古い記録を保持して失敗を表示します。
+保存形式はversion 3のオブジェクト形式です。通常は`localStorage`の`browsardry2en_save`に自動保存し、直前の有効な記録を`browsardry2en_save_backup`へ残します。主記録が壊れていれば予備記録から復元します。保存領域が使えない場合、容量内なら`browsardry2_save` Cookieへ保存します。既存のローカル記録を更新できない場合は、古い記録を保持して失敗を表示します。
 
-旧`localStorage`の`browsardry_save`・`browsardry_save_backup`・`browsardry2`・`browsardry2_backup`、旧Cookieの`uizaadorii_v1`・`browsardry2`は読み込み・書き込み・削除しません。旧キーと新キーは完全に独立し、旧キーだけがある場合は「続きから」を表示せず、新しい冒険から開始します。
+旧`localStorage`の`browsardry2_save`・`browsardry2_save_backup`・`browsardry_save`・`browsardry_save_backup`・`browsardry2`・`browsardry2_backup`、旧Cookieの`uizaadorii_v1`・`browsardry2`は読み込み・書き込み・削除しません。旧キーだけがある場合は「続きから」を表示せず、新しい冒険から開始します。
 
 新キー内の保存形式については、旧version 1・2と旧固定配置版の記録のデコード互換性を維持します。能力・装備・金貨・回復薬・討伐を移行し、version 2の開封済み宝箱の座標記録も引き継ぎます。version 1・2は街から再開し、探索地図と進行中の戦闘をリセットします。鉱石は未回収から始まります。
 
