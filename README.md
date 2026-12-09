@@ -45,6 +45,15 @@ On a keyboard, press `W` or `↑` to move forward, `A` or `←` to turn left, `D
 
 Your browser stores your progress. To resume, use the same browser and site origin. Clearing the site's stored data removes the save.
 
+## Tips
+
+- Use **Flame** in early fights while your character is still weak.
+- Make staying alive your first priority. Dying costs you half your gold.
+- Can't afford the fare back to Lynd? Try the local inn.
+- Cast **Teleport** to jump to a dungeon floor you've already reached, or **Recall** to return to town.
+- Open **Local Map**, then click or tap the minimap to see the full map of your current floor.
+- Once you've cleared all three dungeons, revisit the tavern in each town.
+
 ## Development and modding
 
 The game uses HTML, JavaScript, and Canvas. Town, map, and enemy data live in `DocRoot/data/`, where you can edit names, placements, stats, and images.
