@@ -496,6 +496,26 @@ test('タイトルから開始・探索し、壊れた主記録から予備記�
   assert.deepEqual(recovered.state(), entered);
 });
 
+test('レベル99に到達するとEXP欄をハイフンで表示し、再開時も同じ表示になる', () => {
+  const battle = explorer(0, 7, 'B');
+  Object.assign(battle.s, { level: 98, xp: 4409 });
+  battle.interact();
+  battle.s.enemy.hp = 1;
+  const saves = new Map([[saveKey, encode(battle)]]);
+  const game = page(saves);
+  game.click('continue');
+  assert.equal(game.el('xp').textContent, 'EXP 4409 / 4410');
+  game.tick(1100);
+  game.key('1');
+  game.tick(850);
+  assert.equal(game.state().level, 99);
+  assert.equal(game.el('xp').textContent, 'EXP - / -');
+
+  const resumed = page(new Map(saves));
+  resumed.click('continue');
+  assert.equal(resumed.el('xp').textContent, 'EXP - / -');
+});
+
 test('最終戦のレベル表示と回復待ちを経て、後日談では保存せずに全回復する', () => {
   const final = explorer(2, 9, 'B');
   Object.assign(final.s, { bosses: ['boss:4', 'boss:102'], level: 20, xp: 899, hp: 7, mp: 2 });

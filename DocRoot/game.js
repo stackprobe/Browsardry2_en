@@ -411,7 +411,8 @@
     if(title){clearEffect();messageKeys.delete($('journal'));drawTitle();return;}const s=game.s;
     if($('effect').className==='upgrade'&&(s.facility!=='smith'||!conversation))clearEffect();
     $('region').textContent=game.town.region;$('location').textContent=s.scene==='town'?(s.facility==='travel'?'Town Outskirts':s.facility?game.town.facilities[s.facility].name:game.town.name):W.floors[s.floor].name;$('floor-badge').textContent=s.scene==='town'?'TOWN':`B${W.floors[s.floor].level}F`;
-    $('level').textContent=s.level;$('gold').textContent=s.gold.toLocaleString();$('hp-label').textContent=`HP ${s.hp} / ${game.maxHp}`;$('mp-label').textContent=`MP ${s.mp} / ${game.maxMp}`;$('hp-bar').style.width=`${s.hp/game.maxHp*100}%`;$('mp-bar').style.width=`${s.mp/game.maxMp*100}%`;$('xp').textContent=`EXP ${s.xp} / ${game.nextXp}`;
+    $('level').textContent=s.level;$('gold').textContent=s.gold.toLocaleString();$('hp-label').textContent=`HP ${s.hp} / ${game.maxHp}`;$('mp-label').textContent=`MP ${s.mp} / ${game.maxMp}`;$('hp-bar').style.width=`${s.hp/game.maxHp*100}%`;$('mp-bar').style.width=`${s.mp/game.maxMp*100}%`;
+    $('xp').textContent=s.level===99?'EXP - / -':`EXP ${s.xp} / ${game.nextXp}`;
     $('hp-recovery').hidden=title||s.scene!=='battle'||!hpRecovery||hpRecovery.state!==s;
     if(hpRecovery)$('hp-recovery').style.width=`${hpRecovery.hp/game.maxHp*100}%`;
     $('equipment').textContent=`Weapon +${s.weapon} · Armor +${s.armor} · Potions ${s.potions} · Ore ${s.ore} · ATK ${game.power} / DEF ${game.defense}`;$('position').textContent=s.scene==='town'?(s.cleared?'✦ Adventure Complete':'Preparing for the journey'): `${['N','E','S','W'][s.direction]} · ${s.x}, ${s.y}`;
