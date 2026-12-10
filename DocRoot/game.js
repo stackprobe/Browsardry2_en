@@ -398,7 +398,7 @@
     };return [...commands[s.facility],back];
   }
     if(s.scene==='dungeon'&&!defeat)return [['Actions','Choose an action',showActions,'modal']];
-    return [['Attack','Strike with your weapon',()=>game.act(0,true),'hit'],['Flame','4 MP',()=>game.act(1,true),'fire'],['Heal','MP3',()=>game.act(2,true),'heal'],['Healing Potion',`In stock: ${s.potions}`,()=>game.act(3,true),'heal'],['Guard','Reduce damage. Gain 1 MP below 3 MP.',()=>game.act(4,true)],['Flee','Escape into the dungeon',()=>game.act(5,true)]];
+    return [['Attack','Strike with your weapon',()=>game.act(0,true),'hit'],['Flame','4 MP',()=>game.act(1,true),'fire'],['Heal','MP3',()=>game.act(2,true),'heal'],['Healing Potion',`In stock: ${s.potions}`,()=>game.act(3,true),'heal'],['Guard','Reduce damage',()=>game.act(4,true)],['Flee','Escape into the dungeon',()=>game.act(5,true)]];
   }
   function render(){
     debugInput='';
