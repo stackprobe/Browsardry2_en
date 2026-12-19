@@ -3,6 +3,7 @@
 - `README.md` はリポジトリを訪れた人向けの紹介・遊び方とする。開発に必要な仕様・手順・指針は以下の文書で管理する。
 - 開発・保守や仕様変更の前に `DEVELOPMENT.md` の関連項目を確認する。起動・配置、施設・探索・戦闘・演出、画像の読込、セーブ互換性、データ編集、検証の詳細をまとめている。
 - データ項目と移行ルールは `DATA.md`、画像素材の仕様は `ART.md` を参照し、変更に応じて関連文書も更新する。
+- 背景画像の制作・編集・削除は、Codex が `DocRoot/assets/scenery/png/` のPNG原本で行い、`python tools/sync-scenery.py` で表示用JPEGとハッシュを同期する。対応するゲーム内参照も更新し、原本・JPEG・ハッシュをまとめてコミットする。
 - ダンジョン制作は `AGENTS_HowToCreateDungeonMap.md`、実ブラウザーでの確認は `AGENTS_HowToTestPlay.md` に従う。
 - 変更後はリポジトリ直下で `node verify.cjs` を実行する。検証は現在の配信コードとデータを対象にし、`verify.cjs` にまとめる。
 

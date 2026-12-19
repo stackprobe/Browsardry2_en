@@ -14,7 +14,7 @@
   const directionKeys={w:'forward',arrowup:'forward',s:'around',arrowdown:'around',a:'left',arrowleft:'left',d:'right',arrowright:'right'};
   const actionKeyNames=new Set(['w','s','a','d','arrowup','arrowdown','arrowleft','arrowright',' ','enter','1','2','3','4','5','6','7','8','9','e','r','p']);
   // Keep only the title or current town's images, sharing each path across roles and enemies.
-  const titleImage='./assets/scenery/title.png',images=new Map();
+  const titleImage='./assets/scenery/jpg/title.jpg',images=new Map();
   const imageRetryDelays=[1000,2000,4000];
   let imageScope=null;
   function cropSprite(asset){

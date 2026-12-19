@@ -5,8 +5,8 @@ const BrowsardryTowns = [
     "id": 0,
     "name": "Lynd",
     "region": "LYND · THE BORDER TOWN",
-    "image": "./assets/scenery/lynd.png",
-    "travelImage": "./assets/scenery/travel.png",
+    "image": "./assets/scenery/jpg/lynd.jpg",
+    "travelImage": "./assets/scenery/jpg/travel.jpg",
     "innCost": 12,
     "potionCost": 18,
     "routes": [
@@ -21,7 +21,7 @@ const BrowsardryTowns = [
     ],
     "facilities": {
       "tavern": {
-        "image": "./assets/scenery/tavern.png",
+        "image": "./assets/scenery/jpg/tavern.jpg",
         "name": "The Ashlight Tavern",
         "endingGuest": {
           "id": "lynd-roan", "name": "Roan", "role": "Veteran Adventurer",
@@ -35,7 +35,7 @@ const BrowsardryTowns = [
           ],
           "ending": {
             "title": "An Endless Adventure",
-            "image": "./assets/scenery/ending-lynd.png",
+            "image": "./assets/scenery/jpg/ending-lynd.jpg",
             "decline": "I see. Only you can decide when it's time to go. Rest by the fire tonight.",
             "pages": [
               ["Before dawn the next morning, a lone adventurer set out from Lynd.","There was no longer any doubt in your eyes."],
@@ -72,7 +72,7 @@ const BrowsardryTowns = [
         ]
       },
       "smith": {
-        "image": "./assets/scenery/smith.png",
+        "image": "./assets/scenery/jpg/smith.jpg",
         "name": "The Iron Bough Smithy",
         "owner": {
           "id": "lynd-smith",
@@ -95,7 +95,7 @@ const BrowsardryTowns = [
         ]
       },
       "pharmacy": {
-        "image": "./assets/scenery/pharmacy.png",
+        "image": "./assets/scenery/jpg/pharmacy.jpg",
         "name": "Whiteleaf Apothecary",
         "owner": {
           "id": "lynd-pharmacist",
@@ -114,7 +114,7 @@ const BrowsardryTowns = [
         ]
       },
       "inn": {
-        "image": "./assets/scenery/inn.png",
+        "image": "./assets/scenery/jpg/inn.jpg",
         "work": {
           "goldBelow": 12,
           "reward": 20,
@@ -144,8 +144,8 @@ const BrowsardryTowns = [
     "id": 1,
     "name": "Mirea",
     "region": "MIREA · THE ROYAL CAPITAL",
-    "image": "./assets/scenery/mirea-square.png",
-    "travelImage": "./assets/scenery/mirea-travel.png",
+    "image": "./assets/scenery/jpg/mirea-square.jpg",
+    "travelImage": "./assets/scenery/jpg/mirea-travel.jpg",
     "innCost": 16,
     "potionCost": 18,
     "routes": [
@@ -160,7 +160,7 @@ const BrowsardryTowns = [
     ],
     "facilities": {
       "tavern": {
-        "image": "./assets/scenery/mirea-tavern.png",
+        "image": "./assets/scenery/jpg/mirea-tavern.jpg",
         "name": "The Crimson Lion Tavern",
         "endingGuest": {
           "id": "mirea-adel", "name": "Adel", "role": "Captain of the Royal Guard",
@@ -174,7 +174,7 @@ const BrowsardryTowns = [
           ],
           "ending": {
             "title": "Captain of the Royal Guard",
-            "image": "./assets/scenery/ending-mirea.png",
+            "image": "./assets/scenery/jpg/ending-mirea.jpg",
             "decline": "I see. A pity, but the choice is yours. If you change your mind, you know where to find me.",
             "pages": [
               ["Beneath the royal banner bearing a wyvern, you received the insignia of the Royal Guard and took your place in its ranks."],
@@ -214,7 +214,7 @@ const BrowsardryTowns = [
         ]
       },
       "smith": {
-        "image": "./assets/scenery/mirea-smith.png",
+        "image": "./assets/scenery/jpg/mirea-smith.jpg",
         "name": "The Red Lion Armory",
         "owner": {
           "id": "mirea-smith",
@@ -237,7 +237,7 @@ const BrowsardryTowns = [
         ]
       },
       "pharmacy": {
-        "image": "./assets/scenery/mirea-pharmacy.png",
+        "image": "./assets/scenery/jpg/mirea-pharmacy.jpg",
         "name": "The Amber Scales Apothecary",
         "owner": {
           "id": "mirea-pharmacist",
@@ -256,7 +256,7 @@ const BrowsardryTowns = [
         ]
       },
       "inn": {
-        "image": "./assets/scenery/mirea-inn.png",
+        "image": "./assets/scenery/jpg/mirea-inn.jpg",
         "work": {
           "goldBelow": 20,
           "reward": 40,
@@ -286,8 +286,8 @@ const BrowsardryTowns = [
     "id": 2,
     "name": "Vald",
     "region": "VALD · THE SACRED CITY",
-    "image": "./assets/scenery/vald-square.png",
-    "travelImage": "./assets/scenery/vald-travel.png",
+    "image": "./assets/scenery/jpg/vald-square.jpg",
+    "travelImage": "./assets/scenery/jpg/vald-travel.jpg",
     "innCost": 20,
     "potionCost": 20,
     "routes": [
@@ -302,7 +302,7 @@ const BrowsardryTowns = [
     ],
     "facilities": {
       "tavern": {
-        "image": "./assets/scenery/vald-tavern.png",
+        "image": "./assets/scenery/jpg/vald-tavern.jpg",
         "name": "The Seven Lights Tavern",
         "endingGuest": {
           "id": "vald-priest", "name": "Matthias", "role": "Cathedral Priest",
@@ -316,7 +316,7 @@ const BrowsardryTowns = [
           ],
           "ending": {
             "title": "A Journey of Prayer",
-            "image": "./assets/scenery/ending-vald.png",
+            "image": "./assets/scenery/jpg/ending-vald.jpg",
             "decline": "I understand. May God watch over you, whatever path you choose.",
             "pages": [
               ["As the morning bells rang, you received the cathedral's blessing and became a wandering cleric.","With sword and scripture in hand, you set out once more."],
@@ -361,7 +361,7 @@ const BrowsardryTowns = [
         ]
       },
       "smith": {
-        "image": "./assets/scenery/vald-smith.png",
+        "image": "./assets/scenery/jpg/vald-smith.jpg",
         "name": "Silverstar Forge",
         "owner": {
           "id": "vald-smith",
@@ -384,7 +384,7 @@ const BrowsardryTowns = [
         ]
       },
       "pharmacy": {
-        "image": "./assets/scenery/vald-pharmacy.png",
+        "image": "./assets/scenery/jpg/vald-pharmacy.jpg",
         "name": "Whitegarden Apothecary",
         "owner": {
           "id": "vald-pharmacist",
@@ -403,7 +403,7 @@ const BrowsardryTowns = [
         ]
       },
       "inn": {
-        "image": "./assets/scenery/vald-inn.png",
+        "image": "./assets/scenery/jpg/vald-inn.jpg",
         "work": {
           "goldBelow": 45,
           "reward": 50,

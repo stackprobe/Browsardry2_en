@@ -1,14 +1,14 @@
 ﻿# 画像素材の仕様
 
-画像素材は組み込みImageGenで制作したPNGです。配信先は `DocRoot/assets/`、ゲーム内の画像参照は `DocRoot/data/` の各データで管理します。
+画像素材の原本は組み込みImageGenで制作したPNGです。配信先は `DocRoot/assets/`、ゲーム内の画像参照は `DocRoot/data/` の各データと `DocRoot/game.js` で管理します。
 
 ## 配信サイズ
 
 | 用途 | 保存先 | サイズ・形式 |
 |---|---|---|
-| タイトル背景 | `scenery/title.png` | 960×580、不透明PNG |
-| 街・施設・街道 | `scenery/` | 720×400、不透明PNG |
-| エンディング背景 | `scenery/ending-{lynd,mirea,vald}.png` | 720×400、不透明PNG |
+| タイトル背景 | `scenery/jpg/title.jpg` | 960×580、JPEG |
+| 街・施設・街道 | `scenery/jpg/` | 720×400、JPEG |
+| エンディング背景 | `scenery/jpg/ending-{lynd,mirea,vald}.jpg` | 720×400、JPEG |
 | 壁テクスチャ | `textures/` | 512×512、不透明PNG |
 | 酒場の客・施設の主人 | `characters/` | 480×720、透過PNG |
 | 通常敵 | `enemies/` | 最大310×268、透過PNG |
@@ -20,15 +20,23 @@
 - Canvasの内部解像度は720×400です。描画枠を変更した場合は素材サイズも見直してください。
 - 配信画像の形式・寸法は `node verify.cjs`、実表示は `AGENTS_HowToTestPlay.md` に従って確認します。施設の主人9枚と王都・聖都の壁2枚も上表の寸法に統一しています。配信サイズは素材の寸法であり、ゲーム内の拡縮・遠近表示は既存の描画処理で行います。
 
+## 背景画像の原本と同期
+
+- PNG原本は `DocRoot/assets/scenery/png/` に保管し、JPEGは `DocRoot/assets/scenery/jpg/` に生成します。両フォルダーで拡張子以外の相対パスを一致させます。ゲームではJPEGを参照します。
+- Codex は制作・編集・削除をPNG原本に対して行い、リポジトリ直下で `python tools/sync-scenery.py` を実行します。変換にはPythonとPillowが必要です（未導入の場合は `python -m pip install Pillow`）。JPEGの品質は90とし、元の解像度を維持します。
+- 原本に透過情報がある場合は、ゲームの背景描画時と同じ色 `#080e0c` に合成してJPEGにします。
+- `tools/scenery-hashes.json` にPNGとJPEG双方のSHA-256を記録します。同期は追加・変更・欠落・改変のあるJPEGのみ生成し、PNG原本が削除されたJPEGも削除します。サブフォルダーにも対応します。
+- 画像の追加・名称変更・削除時はゲーム内参照も更新し、`node verify.cjs` を実行して原本・JPEG・ハッシュ・参照が整合することを確認します。変更された原本・JPEG・ハッシュをまとめてコミットします。
+
 ## 街・施設・街道
 
-リンドは灰緑・オリーブ・古木と石、暖かな灯りの辺境の街です。背景は `lynd.png` と `{tavern,smith,pharmacy,inn,travel}.png` を使用します。
+リンドは灰緑・オリーブ・古木と石、暖かな灯りの辺境の街です。背景は `lynd.jpg` と `{tavern,smith,pharmacy,inn,travel}.jpg` を使用します。
 
-王都ミレアは赤い王旗・深紅の布、暗い花崗岩と赤褐色の石積み、厚い城壁と角塔を持つ政治・軍事の中枢です。聖都ヴァルドは白い石、青緑の布、糸杉、八芒星と大聖堂を持つ巡礼都市です。背景はそれぞれ `mirea-{square,tavern,smith,pharmacy,inn,travel}.png` と `vald-{square,tavern,smith,pharmacy,inn,travel}.png` を使用します。
+王都ミレアは赤い王旗・深紅の布、暗い花崗岩と赤褐色の石積み、厚い城壁と角塔を持つ政治・軍事の中枢です。聖都ヴァルドは白い石、青緑の布、糸杉、八芒星と大聖堂を持つ巡礼都市です。背景はそれぞれ `mirea-{square,tavern,smith,pharmacy,inn,travel}.jpg` と `vald-{square,tavern,smith,pharmacy,inn,travel}.jpg` を使用します。
 
 王都の紋章は、翼を上向きに畳み、尾を内側に巻いた二脚のワイバーンを金縁の縦長の盾に収めます。布の幅45％・高さ50％以内を目安に、縁飾り・縫い目・裾から十分に離して配置します。画面端で切れる旗や狭い面は赤い無地とし、敷物は赤と金縁、クッションは無地を基準にします。
 
-王都のエンディング背景（`ending-mirea.png`）では、城門の左右に掛かる二枚の赤い王旗にワイバーンの紋章を配しています。
+王都のエンディング背景（`ending-mirea.jpg`）では、城門の左右に掛かる二枚の赤い王旗にワイバーンの紋章を配しています。
 
 ## 人物立ち絵
 

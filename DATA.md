@@ -13,7 +13,7 @@
 | `id` | 街の固定ID |
 | `name` | 街の表示名 |
 | `region` | 画面上部の地域名 |
-| `image` | 街の背景画像。`index.html`からの相対パス |
+| `image` | 街の背景画像。`index.html`からの相対パス（`./assets/scenery/jpg/` 内のJPEG） |
 | `travelImage` | 「街を出る」の背景画像（省略時は街の背景） |
 | `innCost` | 宿泊料金。HP・MPを全回復 |
 | `potionCost` | 回復薬1個の価格。HPを28回復 |
@@ -34,7 +34,7 @@
   id: 0,
   name: '辺境の街 リンド',
   region: 'LYND · THE BORDER TOWN',
-  image: './assets/scenery/lynd.png',
+  image: './assets/scenery/jpg/lynd.jpg',
   innCost: 12,
   potionCost: 18,
   routes: [{ town: 1, cost: 20 }, { town: 2, cost: 45 }],

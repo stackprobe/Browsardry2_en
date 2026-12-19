@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -370,7 +371,7 @@ test('宿泊・仕事・敗北の未反映結果は再開後に一度だけ確�
   }
 });
 
-test('配信画像の参照先・PNG形式・用途別の寸法', () => {
+test('配信画像の参照先・JPEG/PNG形式・用途別の寸法・背景の同期', () => {
   function png(file, width, height, { alpha = false, bounded = false } = {}) {
     assert.ok(/^\.\/[\w/.-]+\.png$/.test(file) && !file.includes('..'), file);
     const bytes = fs.readFileSync(path.join(root, file));
@@ -380,15 +381,57 @@ test('配信画像の参照先・PNG形式・用途別の寸法', () => {
     else assert.deepEqual([w, h], [width, height], file);
     if (alpha) assert.equal(bytes[25], 6, file);
   }
-  png('./assets/scenery/title.png', 960, 580);
+  const sceneryRoot = path.join(root, 'assets/scenery');
+  const files = (dir, extension) => fs.readdirSync(dir, { recursive: true })
+    .filter(file => path.extname(file) === extension && fs.statSync(path.join(dir, file)).isFile())
+    .map(file => file.split(path.sep).join('/')).sort();
+  const originals = files(path.join(sceneryRoot, 'png'), '.png');
+  const jpegFiles = files(path.join(sceneryRoot, 'jpg'), '.jpg');
+  assert.deepEqual(jpegFiles, originals.map(file => file.replace(/\.png$/, '.jpg')).sort());
+  const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, 'tools/scenery-hashes.json'), 'utf8'));
+  assert.equal(manifest.quality, 90);
+  assert.deepEqual(Object.keys(manifest.files).sort(), originals);
+  const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+  const referenced = new Set();
+  function jpeg(file, width, height) {
+    assert.ok(/^\.\/assets\/scenery\/jpg\/[\w/.-]+\.jpg$/.test(file) && !file.includes('..'), file);
+    const relative = file.slice('./assets/scenery/jpg/'.length);
+    referenced.add(relative);
+    const source = relative.replace(/\.jpg$/, '.png');
+    png(`./assets/scenery/png/${source}`, width, height);
+    const original = fs.readFileSync(path.join(sceneryRoot, 'png', source));
+    const bytes = fs.readFileSync(path.join(root, file));
+    assert.deepEqual(manifest.files[source], { png: hash(original), jpg: hash(bytes) }, file);
+    assert.equal(bytes.readUInt16BE(0), 0xffd8, file);
+    assert.equal(bytes.readUInt16BE(bytes.length - 2), 0xffd9, file);
+    // Pillow emits baseline JPEG. Read its frame header for the actual dimensions.
+    let offset = 2;
+    while (offset < bytes.length) {
+      assert.equal(bytes[offset], 0xff, file);
+      const marker = bytes[offset + 1];
+      assert.notEqual(marker, 0xda, `Missing JPEG frame: ${file}`);
+      const length = bytes.readUInt16BE(offset + 2);
+      assert.ok(length >= 2, file);
+      if (marker === 0xc0) {
+        assert.deepEqual([bytes.readUInt16BE(offset + 7), bytes.readUInt16BE(offset + 5)], [width, height], file);
+        return;
+      }
+      offset += 2 + length;
+    }
+    assert.fail(`Missing JPEG frame: ${file}`);
+  }
+  const title = read('game.js').match(/\btitleImage\s*=\s*['"]([^'"]+)['"]/);
+  assert.ok(title, 'Title background reference');
+  jpeg(title[1], 960, 580);
   for (const { image, travelImage, facilities } of W.towns) {
     const { tavern, smith, pharmacy, inn } = facilities;
     const guests = [...tavern.guests, tavern.endingGuest];
     for (const scenery of [image, travelImage, tavern.endingGuest.ending.image, ...Object.values(facilities).map(f => f.image)]) {
-      png(scenery, 720, 400);
+      jpeg(scenery, 720, 400);
     }
     for (const person of [...guests, smith.owner, pharmacy.owner, inn.owner]) png(person.image, 480, 720, { alpha: true });
   }
+  assert.deepEqual([...referenced].sort(), jpegFiles);
   for (const wall of new Set(W.floors.map(floor => floor.wallTexture))) png(wall, 512, 512);
   const bossImages = new Set(W.enemies.filter(enemy => enemy.boss).map(enemy => enemy.image));
   for (const image of new Set(W.enemies.map(enemy => enemy.image))) {

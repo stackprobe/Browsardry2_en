@@ -1,0 +1,93 @@
+{
+  "files": {
+    "ending-lynd.png": {
+      "jpg": "b1d189cc3e65156dbd846ee3ae00f81dac6789db6c80cf3b2065572ce2baf06b",
+      "png": "4d9c3406884a58c321abaa94aa75fb132620e76855d95a13a1a15cf757a6c8f5"
+    },
+    "ending-mirea.png": {
+      "jpg": "248131b3e82ff5c4e30471742f87ff8944cd73187dfe4d06876ebe25ef7c1837",
+      "png": "a2964c95751667f0a0be5e9c84cb12ef96727938db098fab8fec3e2940d23bae"
+    },
+    "ending-vald.png": {
+      "jpg": "193ffe72fd8b2ebae34b238d16f3293975f939c9a19268c3d60d2f728fdccbda",
+      "png": "e89002a406ee5e68103d6436e53911807efca72a31b3953089994dc6d1f682c6"
+    },
+    "inn.png": {
+      "jpg": "4e72ad30748b8d24718cb7a072472fc45a8673cf4301be5d34eaf62255d5bb36",
+      "png": "219770e111a15701d266ecac05377ee2c4b76b4c475af84c14a39d1e908b0c75"
+    },
+    "lynd.png": {
+      "jpg": "52b0203c89467d9891eefb69b095f3edb243d3331bdced54c6ae8efd9c6271e7",
+      "png": "cb86efd803baa8e7fc4b3836b889acf0668e12b9740345144bafb3f5fbdc8037"
+    },
+    "mirea-inn.png": {
+      "jpg": "5b4a30fdf744a2b827b3b6954c1bae9be2eddaa4b6294e900218b35cd30800d0",
+      "png": "030c41834bf6a04d4e6fa6e1742f3f73302c9741b3e13facf995970c2bd5a721"
+    },
+    "mirea-pharmacy.png": {
+      "jpg": "39396851afcbb04ef443e273c9314e3a9e2746b816282b046c9c19114ac97b5b",
+      "png": "617914e9b5b9a88adf761e28e15829634ebf00604e6a64e1b536970955167780"
+    },
+    "mirea-smith.png": {
+      "jpg": "d06789093702095b3e6c772b6c66d70e17564c0b34cb8db7609275b766c2ea99",
+      "png": "4447c3e41161db3cac08b2fd79287a809ed93f75b939d29df3a53713e0d9b3eb"
+    },
+    "mirea-square.png": {
+      "jpg": "efbe33fbc3bce05a7de88eddb70bdf6b998305be492b64e2abef240da3fbd81c",
+      "png": "322398c2e05561690977eb5d811e45553d269b150cb1f6bd3096df2fd6570876"
+    },
+    "mirea-tavern.png": {
+      "jpg": "d9059276f3c5dced195e7755ea247dbc73bd91692edab761d82af12588f03251",
+      "png": "f4d168db7e9139d00f084016fa026739d23f309c1478e93b95f54859200e2a46"
+    },
+    "mirea-travel.png": {
+      "jpg": "200784b2081fd875ea92ff301197c2876c5b5c3e4bfedf7932cfb9cf81dc0b67",
+      "png": "6a8a72965a1a87ef44300583ef43de2b53801a127390c4b58cef7e0397269195"
+    },
+    "pharmacy.png": {
+      "jpg": "8b188123a6c43b650f328d2e94fb64a941b2bc06f0172dc9597dcadd3170755a",
+      "png": "82349100d12193b0db6ed7c96f47bb9c3f12aa40065df75c740c144e7c0ad742"
+    },
+    "smith.png": {
+      "jpg": "c48a383b453b4a25865260b690a1b7d494f08c4916527caab0d52fe0f9ac17a9",
+      "png": "43a4a29268b23171dfd6f94ca260d578e962b93cd0a15933fe525bc29f8875a0"
+    },
+    "tavern.png": {
+      "jpg": "c2604a81bb7418a3ffc2241c3472e0e0f882048d96a2849527139c00badfe194",
+      "png": "f7b007b8e0fb13e6bf44fbd6bbfb52ab736e4ec9261d90bbfcb8715e7551c354"
+    },
+    "title.png": {
+      "jpg": "27a90788609bab0d5a142b6315916a80c9331827135af7ef9b9029c8dc0dded1",
+      "png": "a01a3f32a87d20f549c70d6cfebd4d6461afc38fbc78eb4b5109d2fb3bb29963"
+    },
+    "travel.png": {
+      "jpg": "66bb9f68d8b62b5a849313f1c788ea93f87d1d3d057378809135d1c483b8afa6",
+      "png": "db0df1eca54e638ad01df749051dcd8411915e56045d59a4a68dd34efe0a2d7c"
+    },
+    "vald-inn.png": {
+      "jpg": "4eac7b5a8d7251a5e9bb11490b1ef29532e1df50ed2f917497effb5f5e804ef5",
+      "png": "191e51054a4deb64890b8517b0b04e233d7066a74cd3ebf8bebddab3405ae886"
+    },
+    "vald-pharmacy.png": {
+      "jpg": "48708cf5dfe86f4f3d0595d3171ab406dd43feb69f89c437094634b1eec2a0a4",
+      "png": "a6efdf17801e3c39682fd425b52441a18605b5acf6977b6601ee747f5962b8f5"
+    },
+    "vald-smith.png": {
+      "jpg": "c32462fadd9e6fc8ebb14afc4b85e373cee2ccaa3436508bd8bf4516bccc2a6e",
+      "png": "986a4b8afff0ece4d7023b9dec5e1855111d82611508c4b0913acc4dece6f39c"
+    },
+    "vald-square.png": {
+      "jpg": "838fe2ef5e064cc91763fd888dfbfce33b5de9580d9f36621e79cc77d3312a1f",
+      "png": "e1403110f027119539020b30c1bcf2d187e1cc8744ccda96e791705d6c41565a"
+    },
+    "vald-tavern.png": {
+      "jpg": "3b8285f7fd736e2d574f54047cb7cb50ead04afd13c45bbb39d6bcc2780e74f3",
+      "png": "1dbc21e38f37e54618414569843d0fb9b4fdb6f25bc1076ed5cb5cde939a41c1"
+    },
+    "vald-travel.png": {
+      "jpg": "04c1429396350d3178cb2b8ed34176fb00e8cefc516d51dbf72cd32ab3950f56",
+      "png": "d5e7d2b6c1e9d4659c643b5be85592dbbd63cff3f144b3c74357b61fbed3e803"
+    }
+  },
+  "quality": 90
+}
